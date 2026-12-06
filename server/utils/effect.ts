@@ -52,26 +52,32 @@ export const defineEffectHandler = <A, E>(
   options: { readonly fallback?: A } = {},
 ) =>
   defineEventHandler(async (event) => {
-    const traced = program.pipe(
-      Effect.tapCause((cause) => Effect.logError("Request failed", cause)),
-      Effect.provide(Content.layer),
-      Effect.provideService(CurrentEvent, event),
-      Effect.annotateLogs({ route: event.path }),
-      Effect.withSpan(`${event.method} ${event.path}`, {
-        kind: "server",
-        attributes: { "http.request.method": event.method, "url.path": event.path },
-      }),
-    );
-    // On Vercel, nest under the invocation's request span (read by @vercel/otel's propagator).
-    const parent = trace.getSpanContext(
-      propagation.extract(context.active(), getRequestHeaders(event)),
-    );
-    const exit = await runtime.runPromiseExit(
-      parent ? OtelTracer.withSpanContext(traced, parent) : traced,
-    );
-    if (Exit.isSuccess(exit)) return exit.value;
-    if (options.fallback !== undefined) return options.fallback;
-    throw createError({ statusCode: 500, statusMessage: "Internal Server Error" });
+    try {
+      const traced = program.pipe(
+        Effect.tapCause((cause) => Effect.logError("Request failed", cause)),
+        Effect.provide(Content.layer),
+        Effect.provideService(CurrentEvent, event),
+        Effect.annotateLogs({ route: event.path }),
+        Effect.withSpan(`${event.method} ${event.path}`, {
+          kind: "server",
+          attributes: { "http.request.method": event.method, "url.path": event.path },
+        }),
+      );
+      // On Vercel, nest under the invocation's request span (read by @vercel/otel's propagator).
+      const parent = trace.getSpanContext(
+        propagation.extract(context.active(), getRequestHeaders(event)),
+      );
+      const exit = await runtime.runPromiseExit(
+        parent ? OtelTracer.withSpanContext(traced, parent) : traced,
+      );
+      if (Exit.isSuccess(exit)) return exit.value;
+      if (options.fallback !== undefined) return options.fallback;
+      throw createError({ statusCode: 500, statusMessage: "Internal Server Error" });
+    } catch (error) {
+      console.warn("Effect handler failed", error);
+      if (options.fallback !== undefined) return options.fallback;
+      throw error;
+    }
   });
 
 /** An expected upstream failure the page degrades around: one warning with what failed and why. */
