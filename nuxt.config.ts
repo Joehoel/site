@@ -135,6 +135,17 @@ export default defineNuxtConfig({
     "/api/**": { headers: { "content-type": "application/json; charset=utf-8" } },
   },
 
+  hooks: {
+    // The Nuxt CLI copies NITRO_PRESET/SERVER_PRESET over `nitro.preset`. A production
+    // value other than `vercel` writes `.output` and the build check then exits 1.
+    // Force the Build Output API here. Nitro's prerenderer sets `nitro-prerender`.
+    "nitro:config"(nitroConfig) {
+      if (process.env.VERCEL && nitroConfig.preset !== "nitro-prerender") {
+        nitroConfig.preset = "vercel";
+      }
+    },
+  },
+
   nitro: {
     preset: "vercel",
     vercel: {
