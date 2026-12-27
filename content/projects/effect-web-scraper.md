@@ -8,8 +8,3 @@ techStack:
 order: 2
 draft: true
 ---
-
-An exploration of building a production-grade web scraper with Effect. Requests,
-retries, and rate-limiting are modelled as composable effects, while parsed
-payloads are validated through Effect's `Schema` so malformed responses fail
-loudly and early instead of leaking `any` into the rest of the pipeline.

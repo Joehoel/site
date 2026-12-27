@@ -16,4 +16,3 @@ It uses `content/career.yml` and preserves year, month, or day precision in each
 If no roles are listed, the section stays hidden even when enabled.
 
 Run `bun run test` with Node 24 before publishing.
-Rebuild the static site after content edits or when a scheduled role becomes current.

@@ -20,7 +20,6 @@ pnpm-debug.log*
 # Environment variables
 .env
 .env.*
-!.env.example
 
 # macOS-specific files
 .DS_Store
@@ -34,7 +33,3 @@ pnpm-debug.log*
 
 # Vercel
 .vercel
-
-# Netlify (legacy)
-.netlify
-.env*.local
