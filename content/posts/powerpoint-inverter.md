@@ -74,10 +74,12 @@ Each image shape has access to its image data (blob), which we can read and proc
 def process_image(shape, slide):
     """Process and invert a single image shape"""
     image_stream = BytesIO(shape.image.blob)
-    with managed_image(image_stream) as img:
-        if img.mode not in ("RGB", "RGBA"):
-            img = img.convert("RGB")
-        inverted_img = ImageOps.invert(img)
+    with Image.open(image_stream) as img:
+        # Inverting only works without transparency, so put the image on white first
+        rgba = img.convert("RGBA")
+        background = Image.new("RGB", rgba.size, "white")
+        background.paste(rgba, mask=rgba)
+        inverted_img = ImageOps.invert(background)
         img_stream = BytesIO()
         inverted_img.save(img_stream, format="PNG")
         img_stream.seek(0)
@@ -106,4 +108,4 @@ for shape in list(slide.shapes):
                 run.font.color.rgb = RGBColor(255, 255, 255)
 ```
 
-And that's it! What started as a tedious manual task turned into an automated solution with just a bit of Python magic. No more copy-pasting images, no more color adjustments slide by slide—just run the script and let it do the work. While this approach isn't perfect (some images did work), it already saves hours (if not days) of effort.
+And that's it! What started as a tedious manual task turned into an automated solution with just a bit of Python magic. No more copy-pasting images, no more color adjustments slide by slide—just run the script and let it do the work. While this approach isn't perfect (some images didn't work), it already saves hours (if not days) of effort.
