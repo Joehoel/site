@@ -1,5 +1,5 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ title?: string }>(), { title: "Joël Kuijper" });
+defineProps<{ title: string }>();
 </script>
 
 <template>
@@ -21,7 +21,7 @@ withDefaults(defineProps<{ title?: string }>(), { title: "Joël Kuijper" });
     <div
       :style="{
         display: 'flex',
-        fontSize: title.length > 80 ? '56px' : '76px',
+        fontSize: '76px',
         lineHeight: 1.12,
         letterSpacing: '-2px',
         maxWidth: '1056px',

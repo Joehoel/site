@@ -2,10 +2,7 @@
 const appConfig = useAppConfig();
 const year = new Date().getFullYear();
 
-const footerLinks = [
-  ...appConfig.socials.map((s) => ({ label: s.label, url: s.url })),
-  { label: "Log RSS", url: "/rss.xml" },
-];
+const footerLinks = [...appConfig.socials, { label: "Log RSS", url: "/rss.xml" }];
 </script>
 
 <template>
@@ -22,9 +19,8 @@ const footerLinks = [
           :key="link.url"
           :to="link.url"
           class="font-label text-[0.625rem] uppercase tracking-[0.2em] text-outline transition-colors hover:text-highlighted"
-          :external="link.url.startsWith('http') || link.url.endsWith('.xml')"
+          :external="link.url.endsWith('.xml')"
           :target="link.url.startsWith('http') ? '_blank' : undefined"
-          :rel="link.url.startsWith('http') ? 'noopener noreferrer' : undefined"
         >
           {{ link.label }}
         </NuxtLink>

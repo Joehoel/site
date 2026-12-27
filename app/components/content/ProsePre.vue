@@ -34,10 +34,6 @@ let resetTimer: ReturnType<typeof setTimeout> | undefined;
 async function copy() {
   clearTimeout(resetTimer);
   try {
-    if (!import.meta.client || !navigator.clipboard) {
-      copyStatus.value = "error";
-      return;
-    }
     await navigator.clipboard.writeText(props.code);
     copyStatus.value = "copied";
     resetTimer = setTimeout(() => (copyStatus.value = "idle"), 1500);
@@ -50,7 +46,7 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
 </script>
 
 <template>
-  <div class="not-prose group my-8 bg-surface-container-lowest">
+  <div class="my-8 bg-surface-container-lowest">
     <div class="flex items-center justify-between px-4 py-3">
       <Eyebrow :label="sourceLabel" />
       <button
@@ -61,7 +57,6 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
       >
         <UIcon
           :name="copyStatus === 'copied' ? 'i-lucide-check' : 'i-lucide-copy'"
-          aria-hidden="true"
           class="size-3.5"
         />
         <span>{{ copyStatus === "copied" ? "Copied" : "Copy code" }}</span>

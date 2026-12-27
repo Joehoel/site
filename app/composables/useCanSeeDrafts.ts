@@ -7,7 +7,5 @@
 export function useCanSeeDrafts() {
   const sessionCookie = useCookie("studio-session-check");
 
-  const canSeeDrafts = computed(() => import.meta.dev || String(sessionCookie.value) === "true");
-
-  return canSeeDrafts;
+  return computed(() => import.meta.dev || String(sessionCookie.value) === "true");
 }

@@ -3,10 +3,13 @@
  * bodies stay out of list-page payloads and the query runs once per build.
  */
 export const usePublishedPosts = () =>
-  useAsyncData("published-posts", () =>
-    queryCollection("posts")
-      .where("draft", "=", false)
-      .order("publishDate", "DESC")
-      .select("path", "title", "description", "publishDate", "tags", "draft")
-      .all(),
+  useAsyncData(
+    "published-posts",
+    () =>
+      queryCollection("posts")
+        .where("draft", "=", false)
+        .order("publishDate", "DESC")
+        .select("path", "title", "description", "publishDate", "tags")
+        .all(),
+    { default: () => [] },
   );

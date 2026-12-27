@@ -1,20 +1,4 @@
 <script setup lang="ts">
-useHead({
-  htmlAttrs: {
-    class: "scroll-smooth",
-  },
-});
-
-const site = useSiteConfig();
-const fallbackImage = new URL("/og/default.png", site.url).href;
-useServerSeoMeta({
-  ogImage: fallbackImage,
-  ogImageWidth: 1200,
-  ogImageHeight: 630,
-  ogImageType: "image/png",
-  twitterImage: fallbackImage,
-});
-
 const canSeeDrafts = useCanSeeDrafts();
 const audience = computed(() => (canSeeDrafts.value ? "preview" : "published"));
 const searchKey = computed(() => `content-search-${audience.value}`);
@@ -29,26 +13,23 @@ const {
 } = useLazyAsyncData(
   searchKey,
   async () => {
-    const requestAudience = audience.value;
     const postSections = queryCollectionSearchSections("posts");
     const postNavigation = queryCollectionNavigation("posts");
 
-    if (requestAudience === "published") {
+    if (audience.value === "published") {
       postSections.where("draft", "=", false);
       postNavigation.where("draft", "=", false);
     }
 
     const [files, navigation] = await Promise.all([postSections, postNavigation]);
 
-    return { audience: requestAudience, files, navigation };
+    return { files, navigation };
   },
   { server: false, immediate: false },
 );
 
 const currentSearch = computed(() =>
-  searchStatus.value === "success" && searchSnapshot.value?.audience === audience.value
-    ? searchSnapshot.value
-    : undefined,
+  searchStatus.value === "success" ? searchSnapshot.value : undefined,
 );
 const searchMessage = computed(() =>
   searchStatus.value === "error"

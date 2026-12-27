@@ -8,7 +8,6 @@ defineProps<{
 </script>
 
 <template>
-  <!-- Page hero: asymmetric display headline (left) + lede (right). -->
   <header class="grid grid-cols-1 gap-8 md:grid-cols-12">
     <div class="md:col-span-8">
       <Eyebrow v-if="eyebrow" :label="eyebrow" class="mb-4" />

@@ -16,28 +16,14 @@ usePageSeo(() => ({
   description: post.value!.description,
   image: post.value!.ogImage,
   article: { published: post.value!.publishDate, modified: post.value!.updatedDate },
-  noindex: post.value!.draft,
 }));
 
-definePageMeta({
-  layout: "post",
-});
-
-interface TocLink {
-  id: string;
-  text: string;
-  depth: number;
-  children?: TocLink[];
-}
-
 // Table of contents derived from the document headings (Nuxt Content v3).
-const toc = computed<TocLink[]>(
-  () => (post.value?.body as { toc?: { links?: TocLink[] } } | undefined)?.toc?.links ?? [],
-);
+const toc = computed(() => post.value?.body.toc?.links ?? []);
 
 // Reading time — walk the minimark body AST for text, ~200 wpm.
 const readingMinutes = computed(() => {
-  const root = (post.value?.body as { value?: unknown[] } | undefined)?.value;
+  const root = post.value?.body.value;
   if (!root) return 0;
 
   let words = 0;
@@ -53,11 +39,23 @@ const readingMinutes = computed(() => {
 
   return words ? Math.max(1, Math.round(words / 200)) : 0;
 });
+
+const hero = useTemplateRef("hero");
+const showToTop = ref(false);
+const scrollToTop = () => document.documentElement.scrollTo({ behavior: "smooth", top: 0 });
+
+onMounted(() => {
+  const observer = new IntersectionObserver(([entry]) => {
+    showToTop.value = !entry!.isIntersecting;
+  });
+  observer.observe(hero.value!);
+  onUnmounted(() => observer.disconnect());
+});
 </script>
 
 <template>
-  <article v-if="post" class="break-words" data-pagefind-body>
-    <div id="blog-hero">
+  <article v-if="post" class="break-words">
+    <div ref="hero">
       <BlogMasthead :post="post" />
     </div>
 
@@ -96,10 +94,20 @@ const readingMinutes = computed(() => {
         </div>
       </aside>
 
-      <!-- Article body -->
-      <div class="prose prose-atelier lg:col-span-9">
+      <div class="prose-atelier lg:col-span-9">
         <ContentRenderer :value="post" />
       </div>
     </div>
+
+    <button
+      aria-label="Back to top"
+      :inert="!showToTop"
+      class="z-90 fixed bottom-8 end-4 flex h-10 w-10 translate-y-28 items-center justify-center border border-outline-variant bg-surface-container-high text-on-surface opacity-0 transition-all duration-300 hover:border-outline hover:text-highlighted sm:end-8 sm:h-12 sm:w-12"
+      :class="{ '!translate-y-0 !opacity-100': showToTop }"
+      type="button"
+      @click="scrollToTop"
+    >
+      <UIcon name="i-lucide-chevron-up" class="size-6" />
+    </button>
   </article>
 </template>

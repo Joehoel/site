@@ -1,7 +1,7 @@
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
   /** Section heading (rendered by SpecSection). */
-  heading?: string;
+  heading: string;
 }>();
 
 const appConfig = useAppConfig();
@@ -10,11 +10,7 @@ const { data } = await useFetch("/api/wakatime-stats", { key: "wakatime-stats" }
 const num = new Intl.NumberFormat(appConfig.date.locale, { maximumFractionDigits: 1 });
 const hours = (seconds: number) => num.format(Math.round(seconds / 3600));
 const hoursExact = (seconds: number) => num.format(seconds / 3600);
-const dayFmt = new Intl.DateTimeFormat(appConfig.date.locale, {
-  ...appConfig.date.options,
-  timeZone: "UTC",
-});
-const day = (date: string) => dayFmt.format(new Date(`${date}T00:00:00Z`));
+const day = useDayFormat();
 const BAR = 3; // SVG units per day (2 bar + 1 gap)
 const pct = (value: number) => `${num.format(value)}%`;
 const compact = new Intl.NumberFormat(appConfig.date.locale, {
@@ -126,30 +122,11 @@ const view = computed(() => {
   <!-- Renders nothing (not even the section) when WakaTime is unavailable. -->
   <SpecSection
     v-if="view"
-    :heading="props.heading ?? 'Coding'"
+    :heading="heading"
     kicker="WakaTime"
-    :aria-label="props.heading ?? 'Coding'"
+    :aria-label="heading"
   >
-    <dl class="grid grid-cols-2 gap-px lg:grid-cols-4">
-      <div
-        v-for="stat in view.stats"
-        :key="stat.label"
-        class="flex min-w-0 flex-col bg-surface-container-low p-6 md:p-8"
-      >
-        <dt
-          class="mb-3 font-label text-[0.6875rem] uppercase tracking-[0.2em] text-on-surface-variant"
-        >
-          {{ stat.label }}
-        </dt>
-        <dd
-          class="truncate font-headline font-bold tracking-tight text-highlighted md:text-4xl"
-          :class="stat.word ? 'text-xl sm:text-3xl' : 'text-3xl'"
-        >
-          {{ stat.value }}
-        </dd>
-        <dd class="mt-1 font-label text-xs text-outline">{{ stat.note }}</dd>
-      </div>
-    </dl>
+    <StatPanels :stats="view.stats" />
 
     <div class="bg-surface-container-low p-4 sm:p-6 md:p-8">
       <div v-if="view.chart" class="mb-10">
@@ -173,7 +150,6 @@ const view = computed(() => {
           preserveAspectRatio="none"
           class="block h-24 w-full md:h-32"
           aria-hidden="true"
-          focusable="false"
         >
           <g v-for="bar in view.chart.bars" :key="bar.x">
             <title>{{ bar.title }}</title>
@@ -204,7 +180,7 @@ const view = computed(() => {
         </p>
       </div>
 
-      <div v-for="group in view.breakdowns" :key="group.title" class="mb-8 last-of-type:mb-0">
+      <div v-for="group in view.breakdowns" :key="group.title" class="mb-8">
         <h3
           class="mb-4 font-label text-[0.6875rem] uppercase tracking-[0.2em] text-on-surface-variant"
         >
@@ -267,7 +243,7 @@ const view = computed(() => {
           </span>
         </p>
         <a
-          :href="'https://wakatime.com/@joehoel'"
+          href="https://wakatime.com/@joehoel"
           rel="noreferrer"
           target="_blank"
           class="group inline-flex items-center gap-x-2 text-highlighted"

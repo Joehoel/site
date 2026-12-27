@@ -4,7 +4,7 @@ const { data: posts } = await usePublishedPosts();
 // Unique tags with post counts, sorted alphabetically.
 const tagsWithCount = computed(() => {
   const tagMap = new Map<string, number>();
-  posts.value?.forEach((post) => {
+  posts.value.forEach((post) => {
     post.tags?.forEach((tag: string) => {
       tagMap.set(tag, (tagMap.get(tag) || 0) + 1);
     });
@@ -20,23 +20,8 @@ usePageSeo({
 
 <template>
   <div>
-    <!-- Hero header -->
-    <header class="mb-16 grid grid-cols-1 gap-8 md:grid-cols-12">
-      <div class="md:col-span-8">
-        <h1
-          class="font-headline text-5xl font-bold leading-[1.05] tracking-[-0.04em] text-highlighted md:text-6xl"
-        >
-          Tags
-        </h1>
-      </div>
-      <div class="flex items-start md:col-span-4 md:items-end md:justify-end">
-        <p class="max-w-xs font-body text-sm leading-relaxed text-muted md:text-right">
-          Browse Log entries by tag.
-        </p>
-      </div>
-    </header>
+    <PageHeader title="Tags">Browse Log entries by tag.</PageHeader>
 
-    <!-- Tag cloud -->
     <section
       v-if="tagsWithCount.length"
       aria-label="All tags"

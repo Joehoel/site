@@ -1,7 +1,5 @@
 <script setup lang="ts">
 defineProps<{
-  /** Section number eyebrow (e.g. "SECTION_01"). */
-  index?: string;
   /** Section heading (e.g. "Hardware"). */
   heading: string;
   /** Sub-label under the heading (e.g. "Physical Stack"). */
@@ -15,11 +13,9 @@ defineProps<{
 </script>
 
 <template>
-  <!-- Asymmetric 12-col section: sticky metadata aside (left) + content (right). -->
   <section class="grid grid-cols-1 gap-8 md:grid-cols-12">
     <aside class="md:col-span-3">
       <div class="sticky top-28">
-        <Eyebrow v-if="index" :label="index" class="mb-1" />
         <h2 class="font-headline text-2xl font-bold text-highlighted">{{ heading }}</h2>
         <p
           v-if="kicker"
@@ -33,7 +29,7 @@ defineProps<{
     <div
       class="md:col-span-9"
       :class="
-        (layout ?? 'rows') === 'grid'
+        layout === 'grid'
           ? 'grid grid-cols-1 gap-px sm:grid-cols-2'
           : 'flex flex-col gap-px'
       "

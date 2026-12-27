@@ -4,9 +4,7 @@ const tag = computed(() => route.params.tag as string);
 
 const { data: allPosts } = await usePublishedPosts();
 
-const posts = computed(
-  () => allPosts.value?.filter((post) => post.tags?.includes(tag.value)) ?? [],
-);
+const posts = computed(() => allPosts.value.filter((post) => post.tags?.includes(tag.value)));
 
 if (posts.value.length === 0) {
   throw createError({
@@ -26,32 +24,21 @@ usePageSeo(() => ({
 
 <template>
   <div>
-    <!-- Hero header -->
-    <header class="mb-16 grid grid-cols-1 gap-8 md:grid-cols-12">
-      <div class="md:col-span-8">
+    <PageHeader :title="`#${tag}`">
+      <template #before>
         <NuxtLink
           to="/tags/"
           class="mb-4 inline-flex items-center gap-x-2 font-label text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-outline transition-colors hover:text-highlighted"
         >
-          <UIcon aria-hidden="true" name="i-lucide-arrow-left" class="size-3.5" />
+          <UIcon name="i-lucide-arrow-left" class="size-3.5" />
           All tags
         </NuxtLink>
-        <h1
-          class="font-headline text-5xl font-bold leading-[1.05] tracking-[-0.04em] text-highlighted md:text-6xl"
-        >
-          #{{ tag }}
-        </h1>
-      </div>
-      <div class="flex items-start md:col-span-4 md:items-end md:justify-end">
-        <p class="max-w-xs font-body text-sm leading-relaxed text-muted md:text-right">
-          {{ total }} entr{{ total === 1 ? "y" : "ies" }} tagged
-          <span class="text-highlighted">{{ tag }}</span
-          >, newest first.
-        </p>
-      </div>
-    </header>
+      </template>
+      {{ total }} entr{{ total === 1 ? "y" : "ies" }} tagged
+      <span class="text-highlighted">{{ tag }}</span
+      >, newest first.
+    </PageHeader>
 
-    <!-- Article list -->
     <section aria-label="Log entry list">
       <div class="flex flex-col divide-y divide-outline-variant">
         <BlogPostListItem
