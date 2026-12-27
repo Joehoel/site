@@ -52,7 +52,12 @@ const formatDay = useDayFormat();
         </h1>
 
         <div v-if="post.tags?.length" class="mt-6 flex flex-wrap gap-2">
-          <Tag v-for="tag in post.tags" :key="tag" :label="tag" :to="`/tags/${tag}/`" />
+          <Tag
+            v-for="tag in post.tags"
+            :key="tag"
+            :label="tag"
+            :to="`/tags/${encodeURIComponent(tag)}/`"
+          />
         </div>
       </div>
     </div>

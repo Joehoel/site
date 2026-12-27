@@ -20,7 +20,10 @@ export function currentRoleSentence(
       return "I don't have a current role listed.";
     case "ambiguous":
       return "More than one current role is listed.";
-    case "selected":
-      return `${copy.rolePrefix} ${selection.role.title.toLowerCase()} ${copy.employerPrefix} ${selection.role.employer.name}.`;
+    case "selected": {
+      // Lowercase ordinary words only, so "PHP Developer" becomes "PHP developer".
+      const title = selection.role.title.replace(/\b[A-Z][a-z]+\b/g, (word) => word.toLowerCase());
+      return `${copy.rolePrefix} ${title} ${copy.employerPrefix} ${selection.role.employer.name}.`;
+    }
   }
 }

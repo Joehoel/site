@@ -95,3 +95,11 @@ test("authors can change the article and employer prefix without changing the co
     "I'm an engineer at Acme.",
   );
 });
+
+test("acronyms in a job title keep their capitals", () => {
+  const updated = role({ title: "Senior PHP Developer", employer: { name: "Acme" } });
+  assert.equal(
+    currentRoleSentence(selectCurrent({ roles: [updated] }, asOf), fixtureCopy),
+    "I'm a senior PHP developer at the Acme.",
+  );
+});

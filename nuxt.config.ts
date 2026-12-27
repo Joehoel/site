@@ -114,6 +114,8 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
+    // The module escapes optimised image URLs twice, which makes them invalid.
+    discoverImages: false,
     sources: ["/__sitemap__/published-content.json"],
     excludeAppSources: ["@nuxt/content@v3:urls"],
   },

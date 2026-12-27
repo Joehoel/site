@@ -32,7 +32,11 @@ usePageSeo({
         :key="tag"
         class="inline-flex items-center gap-x-1.5"
       >
-        <Tag :label="tag" :to="`/tags/${tag}/`" :title="`View Log entries with the tag: ${tag}`" />
+        <Tag
+          :label="tag"
+          :to="`/tags/${encodeURIComponent(tag)}/`"
+          :title="`View Log entries with the tag: ${tag}`"
+        />
         <span class="font-label text-[0.625rem] tabular-nums tracking-[0.1em] text-outline">
           {{ String(count).padStart(2, "0") }}
         </span>

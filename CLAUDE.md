@@ -13,7 +13,6 @@ bun install          # install deps
 bun dev              # dev server (drafts are visible in dev)
 bun run build        # production build (used by Vercel), writes .vercel/output
 bun run generate     # fully static build, not used for deploys
-bun run preview      # preview a production build
 
 bun run lint         # oxlint
 bun run format:check # oxfmt --check (CI enforces this)
