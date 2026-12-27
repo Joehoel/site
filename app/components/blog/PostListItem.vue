@@ -30,7 +30,7 @@ const entryNo = computed(() =>
         </time>
         <span
           v-if="entryNo"
-          class="mt-1 font-label text-[0.6875rem] uppercase tracking-[0.1em] text-on-surface-variant/40"
+          class="mt-1 font-label text-[0.6875rem] uppercase tracking-[0.1em] text-outline"
         >
           {{ entryNo }}
         </span>

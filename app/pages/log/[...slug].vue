@@ -42,7 +42,7 @@ const readingMinutes = computed(() => {
 
 const hero = useTemplateRef("hero");
 const showToTop = ref(false);
-const scrollToTop = () => document.documentElement.scrollTo({ behavior: "smooth", top: 0 });
+const scrollToTop = () => document.documentElement.scrollTo({ top: 0 });
 
 onMounted(() => {
   const observer = new IntersectionObserver(([entry]) => {
@@ -74,7 +74,7 @@ onMounted(() => {
               <li v-for="link in toc" :key="link.id">
                 <a
                   :href="`#${link.id}`"
-                  class="-ml-px block border-l border-transparent pl-4 font-body text-sm leading-snug text-muted transition-colors hover:border-highlighted hover:text-highlighted"
+                  class="-ml-px block border-l border-transparent pl-4 font-body text-sm leading-snug text-muted transition-colors hover:border-inverted hover:text-highlighted"
                 >
                   {{ link.text }}
                 </a>
@@ -82,7 +82,7 @@ onMounted(() => {
                   <li v-for="child in link.children" :key="child.id">
                     <a
                       :href="`#${child.id}`"
-                      class="-ml-px block border-l border-transparent pl-8 font-body text-[0.8125rem] leading-snug text-outline transition-colors hover:border-highlighted hover:text-muted"
+                      class="-ml-px block border-l border-transparent pl-8 font-body text-[0.8125rem] leading-snug text-outline transition-colors hover:border-inverted hover:text-muted"
                     >
                       {{ child.text }}
                     </a>

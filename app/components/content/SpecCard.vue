@@ -24,7 +24,7 @@ defineProps<{
     <h3 class="mb-4 font-headline text-xl text-highlighted">{{ name }}</h3>
 
     <div
-      class="spec-card-list font-body text-sm leading-relaxed text-on-surface-variant [&_a]:underline [&_a]:decoration-outline-variant [&_a]:underline-offset-2 [&_a:hover]:text-highlighted [&_a:hover]:decoration-outline"
+      class="spec-card-list font-body text-sm leading-relaxed text-on-surface-variant [&_a]:border-0 [&_a]:underline [&_a]:decoration-outline-variant [&_a]:underline-offset-2 [&_a:hover]:text-highlighted [&_a:hover]:decoration-outline"
     >
       <slot />
     </div>

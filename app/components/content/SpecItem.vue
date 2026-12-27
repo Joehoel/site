@@ -32,7 +32,7 @@ defineProps<{
       <h3 class="font-headline text-lg text-highlighted">{{ name }}</h3>
       <div
         v-if="$slots.default"
-        class="mt-1 font-body text-sm leading-relaxed text-on-surface-variant [&_a]:underline [&_a]:decoration-outline-variant [&_a]:underline-offset-2 [&_a:hover]:text-highlighted [&_a:hover]:decoration-outline [&_p]:m-0"
+        class="mt-1 font-body text-sm leading-relaxed text-on-surface-variant [&_a]:border-0 [&_a]:underline [&_a]:decoration-outline-variant [&_a]:underline-offset-2 [&_a:hover]:text-highlighted [&_a:hover]:decoration-outline [&_p]:m-0"
       >
         <slot />
       </div>

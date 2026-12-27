@@ -2,6 +2,7 @@
 const appConfig = useAppConfig();
 const colorMode = useColorMode();
 const route = useRoute();
+const error = useError();
 const menuOpen = ref(false);
 
 const toggleTheme = () => {
@@ -54,11 +55,14 @@ watch(
       </nav>
 
       <div class="flex items-center gap-x-1">
+        <!-- error.vue renders without the search modal (app.vue), so the button would do nothing. -->
         <UContentSearchButton
+          v-if="!error"
           class="h-9 w-9 text-outline transition-colors hover:text-highlighted"
         />
 
-        <ColorScheme tag="span" class="flex h-9 w-9">
+        <ColorScheme>
+          <template #placeholder><span class="h-9 w-9" /></template>
           <button
             class="relative flex h-9 w-9 items-center justify-center text-outline transition-colors hover:text-highlighted"
             type="button"
@@ -101,6 +105,7 @@ watch(
           :aria-current="isActive(link.url) ? 'page' : undefined"
           class="py-3 font-label text-sm uppercase tracking-[0.1em] transition-colors"
           :class="isActive(link.url) ? 'text-highlighted' : 'text-outline hover:text-on-surface'"
+          @click="menuOpen = false"
         >
           {{ link.label }}
         </NuxtLink>

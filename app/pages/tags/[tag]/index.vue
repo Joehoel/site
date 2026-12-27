@@ -40,6 +40,7 @@ usePageSeo(() => ({
     </PageHeader>
 
     <section aria-label="Log entry list">
+      <h2 class="sr-only">Entries</h2>
       <div class="flex flex-col divide-y divide-outline-variant">
         <BlogPostListItem
           v-for="(post, i) in posts"
