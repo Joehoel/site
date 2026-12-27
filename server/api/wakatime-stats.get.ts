@@ -1,5 +1,5 @@
 import { Array as Arr, Effect, Number as Num, Option, pipe } from "effect";
-import { WakaTime, aiModels, type CodingStats, type Day } from "../services/WakaTime";
+import { WakaTime, aiModels, percentOf, type CodingStats, type Day } from "../services/WakaTime";
 
 type Inputs = {
   readonly coding: CodingStats;
@@ -7,19 +7,8 @@ type Inputs = {
   readonly colors: ReadonlyMap<string, string | null>;
 };
 
-const AI_CODING = "AI Coding";
 const orZero = Option.getOrElse(() => 0);
-/** `part` as a percentage of `whole`, 0 when `whole` is 0. */
-const percentOf = (part: number, whole: number) =>
-  pipe(
-    Num.divide(part, whole),
-    Option.map((ratio) => Math.round(ratio * 100)),
-    orZero,
-  );
-const named =
-  (name: string) =>
-  <T extends { readonly name: string }>(item: T) =>
-    item.name === name;
+const isAiCoding = (item: { readonly name: string }) => item.name === "AI Coding";
 
 /** The top `count` entries, without WakaTime's "Other" bucket, percentages to one decimal. */
 const top =
@@ -36,7 +25,7 @@ const top =
 const toSeries = Arr.map(({ date, total, categories }: Day) => {
   const ai = pipe(
     categories,
-    Arr.findFirst(named(AI_CODING)),
+    Arr.findFirst(isAiCoding),
     Option.map((c) => c.total),
     orZero,
   );
@@ -51,7 +40,7 @@ const toResponse = ({ coding: { range, stats }, days, colors }: Inputs) =>
       range,
       totalSeconds: Math.round(s.total_seconds),
       dailyAverageSeconds: Math.round(s.daily_average),
-      daysCoded: s.days_including_holidays - s.holidays,
+      daysCoded: s.days_minus_holidays,
       bestDay: pipe(
         s.best_day,
         Option.map((day) => ({ date: day.date, seconds: Math.round(day.total_seconds) })),
@@ -59,7 +48,7 @@ const toResponse = ({ coding: { range, stats }, days, colors }: Inputs) =>
       ),
       ai: pipe(
         s.categories,
-        Arr.findFirst(named(AI_CODING)),
+        Arr.findFirst(isAiCoding),
         Option.filter((category) => category.total_seconds > 0),
         Option.map((category) => ({
           seconds: Math.round(category.total_seconds),
@@ -73,13 +62,10 @@ const toResponse = ({ coding: { range, stats }, days, colors }: Inputs) =>
           name: language.name,
           percent: language.percent,
           color: colors.get(language.name) ?? null,
-          aiPercent: percentOf(language.ai_coding_seconds, language.total_seconds),
+          aiPercent: percentOf(language.ai_coding_seconds, language.total_seconds, 0),
         })),
       ),
-      editors: pipe(
-        top(4)(s.editors),
-        Arr.map(({ name, percent }) => ({ name, percent })),
-      ),
+      editors: top(4)(s.editors),
       aiModels: aiModels(s),
       agents: pipe(
         s.ai_sessions,

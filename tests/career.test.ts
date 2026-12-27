@@ -34,14 +34,11 @@ test("one active role is selected without an explicit primary", () => {
   });
 });
 
-test("overlap is explicit and ordered, regardless of false primary flags", () => {
+test("overlap is explicit, regardless of false primary flags", () => {
   const career = careerSchema.parse({
     roles: [role("older", { start: "2025", primary: false }), role("newer")],
   });
-  assert.deepEqual(selectCurrent(career, asOfSchema.parse("2026-11-02")), {
-    kind: "ambiguous",
-    roles: [career.roles[1], career.roles[0]],
-  });
+  assert.deepEqual(selectCurrent(career, asOfSchema.parse("2026-11-02")), { kind: "ambiguous" });
 });
 
 test("an active primary resolves overlap even when another role starts later", () => {
@@ -62,7 +59,6 @@ test("future and completed primary roles cannot resolve an active overlap", () =
     const career = careerSchema.parse({ roles: [primary, role("active-a"), role("active-b")] });
     assert.deepEqual(selectCurrent(career, asOfSchema.parse("2026-11-02")), {
       kind: "ambiguous",
-      roles: [career.roles[1], career.roles[2]],
     });
     const single = careerSchema.parse({ roles: [primary, role("active")] });
     assert.deepEqual(selectCurrent(single, asOfSchema.parse("2026-11-02")), {

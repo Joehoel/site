@@ -7,8 +7,7 @@ const stats = {
   total_seconds: 7_200_000,
   daily_average: 20_000,
   human_readable_range: "since May 20 2019",
-  days_including_holidays: 400,
-  holidays: 40,
+  days_minus_holidays: 360,
   best_day: { date: "2026-03-01", total_seconds: 40_000 },
   languages: [
     { name: "TypeScript", percent: 61.23, total_seconds: 100, ai_coding_seconds: "25.5" },
@@ -39,7 +38,6 @@ describe("WakaTime", () => {
         "waka_test",
       );
       const [result, series] = value;
-      assert.strictEqual(result.source, "private");
       assert.strictEqual(result.range, "past year");
       // WakaTime's numeric string is decoded to a number.
       assert.strictEqual(result.stats.languages[0]?.ai_coding_seconds, 25.5);
@@ -55,7 +53,6 @@ describe("WakaTime", () => {
         { "/api/v1/users/joehoel/stats/all_time": [{ body: { data: stats } }] },
       );
       const [result, series] = value;
-      assert.strictEqual(result.source, "public");
       assert.strictEqual(result.range, "since May 20 2019");
       assert.isTrue(Option.isNone(series));
       assert.deepStrictEqual(requests, [

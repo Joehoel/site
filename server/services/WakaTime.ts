@@ -16,18 +16,13 @@ import {
 import { HttpClient, HttpClientError, HttpClientRequest } from "effect/http";
 import { HttpApi, HttpApiClient, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 
-const USER = "joehoel";
-
 const Share = Schema.Struct({ name: Schema.String, percent: Schema.Number });
 const Category = Schema.Struct({
-  name: Schema.String,
-  percent: Schema.Number,
+  ...Share.fields,
   total_seconds: Schema.Number,
 });
 const Language = Schema.Struct({
-  name: Schema.String,
-  percent: Schema.Number,
-  total_seconds: Schema.Number,
+  ...Category.fields,
   // WakaTime sends this as a numeric string, and only for languages with AI time.
   ai_coding_seconds: Schema.Union([Schema.NumberFromString, Schema.Number]).pipe(
     Schema.withDecodingDefault(Effect.succeed(0)),
@@ -43,8 +38,7 @@ const Stats = Schema.Struct({
   total_seconds: Schema.Number,
   daily_average: Schema.Number,
   human_readable_range: Schema.String,
-  days_including_holidays: Schema.Number,
-  holidays: Schema.Number,
+  days_minus_holidays: Schema.Number,
   best_day: Maybe(Schema.Struct({ date: Schema.String, total_seconds: Schema.Number })),
   languages: Schema.Array(Language),
   editors: Schema.Array(Share),
@@ -60,7 +54,7 @@ const Stats = Schema.Struct({
   ai_input_tokens: Maybe(Schema.Number),
   ai_output_tokens: Maybe(Schema.Number),
 });
-export type Stats = typeof Stats.Type;
+type Stats = typeof Stats.Type;
 
 const Day = Schema.Struct({
   date: Schema.String,
@@ -72,14 +66,13 @@ export type Day = typeof Day.Type;
 const ProgramLanguage = Schema.Struct({ name: Schema.String, color: Schema.NullOr(Schema.String) });
 
 /** The slice of WakaTime's REST API (https://wakatime.com/developers) the Brag page uses. */
-export class WakaTimeApi extends HttpApi.make("wakatime")
+class WakaTimeApi extends HttpApi.make("wakatime")
   .add(
     HttpApiGroup.make("stats").add(
       HttpApiEndpoint.get("lastYear", "/users/current/stats/last_year", {
         success: Schema.Struct({ data: Stats }),
       }),
-      HttpApiEndpoint.get("allTime", "/users/:user/stats/all_time", {
-        params: { user: Schema.String },
+      HttpApiEndpoint.get("allTime", "/users/joehoel/stats/all_time", {
         success: Schema.Struct({ data: Stats }),
       }),
     ),
@@ -127,6 +120,14 @@ const byKnownThenSize = Order.combine(
   Order.flip(Order.mapInput(Order.Number, (model: ModelShare) => model.percent)),
 );
 
+/** `part` as a percentage of `whole`, 0 when `whole` is 0. */
+export const percentOf = (part: number, whole: number, precision: number) =>
+  pipe(
+    Num.divide(part, whole),
+    Option.map((ratio) => Num.round(ratio * 100, precision)),
+    Option.getOrElse(() => 0),
+  );
+
 /** Share of AI line changes per model family (private), or of AI time (public). */
 export const aiModels = (stats: Pick<Stats, "ai_model_breakdown" | "ai_models">) => {
   const rows = Arr.match(stats.ai_model_breakdown, {
@@ -141,11 +142,7 @@ export const aiModels = (stats: Pick<Stats, "ai_model_breakdown" | "ai_models">)
       ([family, members]): ModelShare => ({
         name: family,
         color: modelFamily(members[0].name).color,
-        percent: pipe(
-          Num.divide(Num.sumAll(Arr.map(members, (row) => row.value)), total),
-          Option.map((share) => Num.round(share * 100, 1)),
-          Option.getOrElse(() => 0),
-        ),
+        percent: percentOf(Num.sumAll(Arr.map(members, (row) => row.value)), total, 1),
       }),
     ),
     Arr.filter((model) => model.percent > 0),
@@ -186,8 +183,6 @@ const toWakaTimeError = Match.type<HttpClientError.HttpClientError | Schema.Sche
 );
 
 export type CodingStats = {
-  /** "private" with NUXT_WAKATIME_TOKEN (past year), "public" without (all time). */
-  readonly source: "private" | "public";
   readonly range: string;
   readonly stats: Stats;
 };
@@ -224,17 +219,15 @@ export class WakaTime extends Context.Service<
             api.stats.lastYear().pipe(
               Effect.map(
                 ({ data }): CodingStats => ({
-                  source: "private",
                   range: "past year",
                   stats: data,
                 }),
               ),
             ),
           onNone: () =>
-            api.stats.allTime({ params: { user: USER } }).pipe(
+            api.stats.allTime().pipe(
               Effect.map(
                 ({ data }): CodingStats => ({
-                  source: "public",
                   range: data.human_readable_range,
                   stats: data,
                 }),

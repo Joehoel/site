@@ -14,16 +14,11 @@ export default defineEffectHandler(
     const feed = new Feed({
       title: `${config.site.title} - Log`,
       description: `Log entries by ${config.site.author}`,
-      id: `${siteUrl}/log`,
       link: `${siteUrl}/log`,
       language: config.site.lang,
       copyright: `All rights reserved ${new Date().getFullYear()}, ${config.site.author}`,
       feedLinks: {
         rss: `${siteUrl}/rss.xml`,
-      },
-      author: {
-        name: config.site.author,
-        link: siteUrl,
       },
     });
 
@@ -41,7 +36,6 @@ export default defineEffectHandler(
         link: `${siteUrl}${post.path}`,
         description: post.description,
         date: new Date(post.publishDate),
-        author: [{ name: config.site.author, link: siteUrl }],
       });
     }
 

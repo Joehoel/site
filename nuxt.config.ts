@@ -44,7 +44,6 @@ const highlightOptions = {
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
-  devtools: { enabled: true },
 
   experimental: {
     viewTransition: true,
@@ -55,7 +54,6 @@ export default defineNuxtConfig({
     "@nuxt/ui",
     "@nuxt/image",
     "@nuxtjs/sitemap",
-    "@nuxtjs/color-mode",
     "nuxt-studio",
     "@nuxt/fonts",
     "nuxt-og-image",
@@ -91,12 +89,11 @@ export default defineNuxtConfig({
   },
 
   ogImage: {
-    defaults: { width: 1200, height: 630, extension: "png", emojis: false },
+    defaults: { emojis: false },
     resvgOptions: { font: { loadSystemFonts: false } },
     compatibility: {
-      dev: { satori: "node", resvg: "node", browser: false, takumi: false, sharp: false },
-      prerender: { satori: "node", resvg: "node", browser: false, takumi: false, sharp: false },
-      runtime: { satori: "node", resvg: "node", browser: false, takumi: false, sharp: false },
+      dev: { resvg: "node" },
+      prerender: { resvg: "node" },
     },
   },
 
@@ -109,21 +106,16 @@ export default defineNuxtConfig({
   },
 
   colorMode: {
-    classSuffix: "",
     preference: "dark",
-    fallback: "dark",
   },
 
   site: {
     url: "https://joelkuijper.me",
-    defaultLocale: "en",
-    trailingSlash: false,
   },
 
   sitemap: {
     sources: ["/__sitemap__/published-content.json"],
     excludeAppSources: ["@nuxt/content@v3:urls"],
-    exclude: ["/admin/**", "/__nuxt_studio/**", "/__sitemap__/**", "/__og-image__/**"],
   },
 
   routeRules: {
@@ -133,17 +125,6 @@ export default defineNuxtConfig({
     "/**": { prerender: true },
     // Prerendered API JSON has no file extension, so Vercel would serve it as octet-stream.
     "/api/**": { headers: { "content-type": "application/json; charset=utf-8" } },
-  },
-
-  hooks: {
-    // The Nuxt CLI copies NITRO_PRESET/SERVER_PRESET over `nitro.preset`. A production
-    // value other than `vercel` writes `.output` and the build check then exits 1.
-    // Force the Build Output API here. Nitro's prerenderer sets `nitro-prerender`.
-    "nitro:config"(nitroConfig) {
-      if (process.env.VERCEL && nitroConfig.preset !== "nitro-prerender") {
-        nitroConfig.preset = "vercel";
-      }
-    },
   },
 
   nitro: {
@@ -156,7 +137,6 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: true,
       routes: [
-        "/",
         "/sitemap.xml",
         // Nitro's crawler skips .xml links, so without this the feed is a live function.
         "/rss.xml",
@@ -178,10 +158,6 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "en" },
-      meta: [
-        { charset: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
-      ],
       link: [
         { rel: "icon", type: "image/x-icon", href: "/favicon.ico", sizes: "32x32" },
         { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
