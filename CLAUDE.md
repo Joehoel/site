@@ -64,7 +64,7 @@ Instant search uses Nuxt Content's `queryCollectionSearchSections` in Nuxt UI's 
 ### Site config & theming
 
 - Global site metadata, nav, socials, and date-formatting options live in `app/app.config.ts` (`useAppConfig()`). Locale is British English (`en-GB`).
-- Theming is in `app/assets/css/main.css` — Tailwind v4 (`@theme`) with CSS-variable color tokens (`--color-accent`, etc.) driven by `.light` / `.dark`. Color mode (`@nuxtjs/color-mode`) sets the plain class `.dark`.
+- Theming is in `app/assets/css/main.css` — Tailwind v4 (`@theme`) with CSS-variable color tokens (`--color-surface`, `--color-outline`, etc.) driven by `.light` / `.dark`. Color mode (`@nuxtjs/color-mode`) sets the plain class `.dark`.
 
 ### Server code (Effect)
 

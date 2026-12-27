@@ -1,8 +1,8 @@
 export default defineAppConfig({
   ui: {
-    // Monochrome: primary = white, neutral = Atelier greys.
-    // The actual hex values live in main.css (--ui-color-*); these names just
-    // tell Nuxt UI which scales to wire its semantic aliases to.
+    // These names only stop Nuxt UI from using its default green and slate scales.
+    // They have no shades: main.css sets the semantic aliases (--ui-primary,
+    // --ui-text, …) directly, so use those instead of classes like text-primary-500.
     colors: {
       primary: "primary",
       neutral: "neutral",
