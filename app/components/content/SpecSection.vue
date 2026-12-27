@@ -19,7 +19,7 @@ defineProps<{
         <h2 class="font-headline text-2xl font-bold text-highlighted">{{ heading }}</h2>
         <p
           v-if="kicker"
-          class="mt-2 font-label text-xs uppercase tracking-[0.2em] text-outline-variant"
+          class="mt-2 font-label text-xs uppercase tracking-[0.2em] text-outline"
         >
           {{ kicker }}
         </p>

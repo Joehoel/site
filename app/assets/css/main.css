@@ -79,7 +79,7 @@
     --color-surface-container-highest: #e2dfdc;
     --color-on-surface: #1c1b1b;
     --color-on-surface-variant: #474747;
-    --color-outline: #727272;
+    --color-outline: #6a6a6a;
     --color-outline-variant: #c6c6c6;
     --color-accent-2: #131313;
     --color-heat-1: oklch(0.88 0.1 152);
@@ -92,8 +92,10 @@
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   ::selection {
@@ -165,8 +167,9 @@ pre {
   font-weight: 600;
 }
 
-/* Links: underline-on-hover (tertiary button logic from the brief). */
-.prose-atelier :where(a) {
+/* Links: always underlined, stronger on hover. Not the anchors Nuxt UI puts in headings. */
+.prose-atelier :where(a:not(:is(h2, h3, h4) > a)) {
+  border-bottom: 0;
   color: var(--ui-text-highlighted);
   text-decoration: underline;
   text-decoration-color: var(--color-outline-variant);
@@ -174,7 +177,7 @@ pre {
   transition: text-decoration-color 0.2s;
 }
 
-.prose-atelier :where(a):hover {
+.prose-atelier :where(a:not(:is(h2, h3, h4) > a)):hover {
   text-decoration-color: var(--ui-text-highlighted);
 }
 
