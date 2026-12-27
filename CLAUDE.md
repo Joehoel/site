@@ -50,12 +50,12 @@ Two patterns to keep consistent when touching content pages:
 ### Rendering & routing
 
 - `nuxt-studio` provides a CMS at `/admin` (configured against the `Joehoel/site` GitHub repo). `/admin/**` and `/__nuxt_studio/**` are dynamic (`prerender: false`); **everything else is prerendered** (`routeRules` in `nuxt.config.ts`). `prerender.failOnError` is off because drafts may produce dead links.
-- Layouts: `default.vue` and `post.vue` (post pages set `definePageMeta({ layout: "post" })`).
+- One layout: `default.vue`.
 - Components are namespaced by directory and auto-imported with the path as prefix: `app/components/blog/PostListItem.vue` → `<BlogPostListItem>`.
 
 ### Search
 
-Instant search uses Nuxt Content's `queryCollectionSearchSections` in Nuxt UI's `ContentSearch` modal (`app/app.vue`, opened by `app/components/Search.vue`). It runs client-side on the content SQLite dump, so it only loads when the modal first opens (`useContentSearch().open`).
+Instant search uses Nuxt Content's `queryCollectionSearchSections` in Nuxt UI's `ContentSearch` modal (`app/app.vue`, opened by the search button in `app/components/layout/Header.vue`). It runs client-side on the content SQLite dump, so it only loads when the modal first opens (`useContentSearch().open`).
 
 ### RSS feeds
 

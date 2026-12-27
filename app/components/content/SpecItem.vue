@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineProps<{
   /** Micro-label / role (e.g. "PRIMARY_MACHINE"). Rendered uppercase. */
-  label?: string;
+  label: string;
   /** Hardware name — the row heading. */
   name: string;
   /** Optional status badge (e.g. "In Use"), rendered as a UBadge. */
@@ -14,18 +14,12 @@ defineProps<{
 </script>
 
 <template>
-  <!--
-    Hardware row. Tonal layering (surface-container-low → -container on hover),
-    no border. Micro-label + name + description, with an optional status badge
-    pinned to the right (UBadge, per the component-map — not UChip).
-  -->
   <div
-    class="group flex flex-col justify-between gap-4 bg-surface-container-low p-8 transition-colors duration-300 hover:bg-surface-container md:flex-row md:items-center"
+    class="flex flex-col justify-between gap-4 bg-surface-container-low p-8 transition-colors duration-300 hover:bg-surface-container md:flex-row md:items-center"
   >
     <div class="flex flex-col">
       <component
         :is="href ? 'a' : 'span'"
-        v-if="label || icon"
         :href="href"
         :target="href ? '_blank' : undefined"
         :rel="href ? 'noreferrer' : undefined"
@@ -48,7 +42,6 @@ defineProps<{
       v-if="status"
       :label="status"
       color="neutral"
-      variant="solid"
       size="sm"
       :ui="{
         base: 'shrink-0 rounded-none bg-surface-container-highest font-label text-[0.65rem] uppercase tracking-[0.1em] text-on-surface-variant px-3 py-1',

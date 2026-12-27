@@ -1,25 +1,20 @@
 <script setup lang="ts">
 defineProps<{
-  /** Iconify name (e.g. "i-lucide-code"). Defaults to a generic chip icon. */
-  icon?: string;
+  /** Iconify name (e.g. "i-lucide-code"). */
+  icon: string;
   /** Category label (e.g. "Development"). Rendered uppercase. */
-  category?: string;
+  category: string;
   /** Software / tool name — the card heading. */
   name: string;
 }>();
 </script>
 
 <template>
-  <!--
-    Software card. Tonal layering (surface-container-low → -container on hover),
-    no border. Icon + category eyebrow, heading, then a `/`-prefixed bullet list
-    fed from the slotted markdown <ul>.
-  -->
-  <div class="group bg-surface-container-low p-8 transition-colors hover:bg-surface-container">
+  <!-- The scoped CSS turns the slotted Markdown list into a `/`-prefixed list. -->
+  <div class="bg-surface-container-low p-8 transition-colors hover:bg-surface-container">
     <div class="mb-6 flex items-center gap-3">
-      <UIcon :name="icon ?? 'i-lucide-square'" class="size-5 text-highlighted" />
+      <UIcon :name="icon" class="size-5 text-highlighted" />
       <span
-        v-if="category"
         class="font-label text-[0.6rem] uppercase tracking-[0.1em] text-outline"
       >
         {{ category }}
@@ -58,9 +53,5 @@ defineProps<{
   top: 0;
   font-family: var(--font-mono, ui-monospace, monospace);
   color: var(--ui-text-highlighted);
-}
-
-.spec-card-list :deep(p) {
-  margin: 0;
 }
 </style>

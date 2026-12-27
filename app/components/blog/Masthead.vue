@@ -1,41 +1,10 @@
 <script setup lang="ts">
-const appConfig = useAppConfig();
+import type { PostsCollectionItem } from "@nuxt/content";
 
-const props = defineProps<{
-  post: {
-    path?: string;
-    slug?: string;
-    title: string;
-    description?: string;
-    publishDate: string | Date;
-    updatedDate?: string | Date;
-    tags?: string[];
-    coverImage?: { src: string; alt: string };
-    draft?: boolean;
-  };
-}>();
+const props = defineProps<{ post: PostsCollectionItem }>();
 
-const slug = computed(() => props.post.slug ?? props.post.path?.split("/").pop());
-
-const isoDate = computed(() => new Date(props.post.publishDate).toISOString());
-
-const displayDate = computed(() =>
-  new Date(props.post.publishDate)
-    .toLocaleDateString(appConfig.date.locale, appConfig.date.options)
-    .toUpperCase(),
-);
-
-const updatedIso = computed(() =>
-  props.post.updatedDate ? new Date(props.post.updatedDate).toISOString() : undefined,
-);
-
-const updatedDisplay = computed(() =>
-  props.post.updatedDate
-    ? new Date(props.post.updatedDate)
-        .toLocaleDateString(appConfig.date.locale, appConfig.date.options)
-        .toUpperCase()
-    : undefined,
-);
+const slug = computed(() => props.post.path.split("/").pop());
+const formatDay = useDayFormat();
 </script>
 
 <template>
@@ -57,33 +26,31 @@ const updatedDisplay = computed(() =>
       <div class="absolute inset-0 bg-gradient-to-t from-surface to-transparent" />
     </div>
 
-    <!-- Editorial header: meta in the left rail, title in the main column. -->
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
       <div class="flex flex-col gap-y-3 lg:col-span-3">
         <Eyebrow :label="post.draft ? 'Log // Draft' : 'Log'" />
-        <MetaRow :items="[displayDate]">
-          <template v-if="updatedDisplay">
+        <div
+          class="flex flex-wrap items-center gap-x-3 gap-y-1 font-label text-[0.6875rem] uppercase tracking-[0.1em] text-on-surface-variant"
+        >
+          <time :datetime="post.publishDate">{{ formatDay(post.publishDate) }}</time>
+          <template v-if="post.updatedDate">
             <span aria-hidden="true" class="h-px w-6 bg-outline-variant" />
-            <span
-              class="font-label text-[0.6875rem] uppercase tracking-[0.1em] text-on-surface-variant"
-            >
+            <span>
               Updated
-              <time :datetime="updatedIso" :title="updatedIso">{{ updatedDisplay }}</time>
+              <time :datetime="post.updatedDate">{{ formatDay(post.updatedDate) }}</time>
             </span>
           </template>
-          <time :datetime="isoDate" class="sr-only">{{ isoDate }}</time>
-        </MetaRow>
+        </div>
       </div>
 
       <div class="lg:col-span-9">
         <h1
           class="max-w-4xl font-headline text-4xl font-bold leading-[1.1] tracking-[-0.04em] text-highlighted md:text-5xl"
-          :style="slug ? { viewTransitionName: `post-${slug}` } : {}"
+          :style="{ viewTransitionName: `post-${slug}` }"
         >
           {{ post.title }}
         </h1>
 
-        <!-- Tags -->
         <div v-if="post.tags?.length" class="mt-6 flex flex-wrap gap-2">
           <Tag v-for="tag in post.tags" :key="tag" :label="tag" :to="`/tags/${tag}/`" />
         </div>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
   /** Section heading (rendered by SpecSection). */
-  heading?: string;
+  heading: string;
 }>();
 
 const appConfig = useAppConfig();
@@ -21,7 +21,7 @@ const CELL = 10;
 const utc = (date: string) => new Date(`${date}T00:00:00Z`);
 const fmt = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(appConfig.date.locale, { ...options, timeZone: "UTC" });
-const dayFmt = fmt(appConfig.date.options);
+const formatDay = useDayFormat();
 const monthFmt = fmt({ month: "short" });
 const monthYearFmt = fmt({ month: "long", year: "numeric" });
 const num = new Intl.NumberFormat(appConfig.date.locale);
@@ -36,7 +36,7 @@ const view = computed(() => {
       x: x * STEP,
       y: utc(day.date).getUTCDay() * STEP,
       level: LEVELS[day.contributionLevel],
-      title: `${num.format(day.contributionCount)} ${day.contributionCount === 1 ? "contribution" : "contributions"} · ${dayFmt.format(utc(day.date))}`,
+      title: `${num.format(day.contributionCount)} ${day.contributionCount === 1 ? "contribution" : "contributions"} · ${formatDay(day.date)}`,
     })),
   );
 
@@ -73,7 +73,7 @@ const view = computed(() => {
       label: monthYearFmt.format(utc(`${month}-01`)),
       count: num.format(count),
     })),
-    range: `${dayFmt.format(utc(days[0]!.date))} – ${dayFmt.format(utc(days.at(-1)!.date))}`,
+    range: `${formatDay(days[0]!.date)} – ${formatDay(days.at(-1)!.date)}`,
     stats: [
       {
         label: "Contributions",
@@ -85,7 +85,7 @@ const view = computed(() => {
       {
         label: "Busiest day",
         value: num.format(best.contributionCount),
-        note: dayFmt.format(utc(best.date)),
+        note: formatDay(best.date),
       },
     ],
   };
@@ -98,27 +98,11 @@ const github = appConfig.socials.find((social) => social.label === "GitHub");
   <!-- Renders nothing (not even the section) when the calendar is unavailable. -->
   <SpecSection
     v-if="view"
-    :heading="props.heading ?? 'Activity'"
+    :heading="heading"
     kicker="GitHub"
-    :aria-label="props.heading ?? 'Activity'"
+    :aria-label="heading"
   >
-    <dl class="grid grid-cols-2 gap-px lg:grid-cols-4">
-      <div
-        v-for="stat in view.stats"
-        :key="stat.label"
-        class="flex flex-col bg-surface-container-low p-6 md:p-8"
-      >
-        <dt
-          class="mb-3 font-label text-[0.6875rem] uppercase tracking-[0.2em] text-on-surface-variant"
-        >
-          {{ stat.label }}
-        </dt>
-        <dd class="font-headline text-3xl font-bold tracking-tight text-highlighted md:text-4xl">
-          {{ stat.value }}
-        </dd>
-        <dd class="mt-1 font-label text-xs text-outline">{{ stat.note }}</dd>
-      </div>
-    </dl>
+    <StatPanels :stats="view.stats" />
 
     <div class="bg-surface-container-low p-4 sm:p-6 md:p-8">
       <div class="relative mb-2 h-4" aria-hidden="true">
@@ -138,7 +122,6 @@ const github = appConfig.socials.find((social) => social.label === "GitHub");
         :viewBox="`0 0 ${view.width} ${7 * STEP - (STEP - CELL)}`"
         class="block h-auto w-full"
         aria-hidden="true"
-        focusable="false"
       >
         <rect
           v-for="cell in view.cells"
@@ -156,7 +139,7 @@ const github = appConfig.socials.find((social) => social.label === "GitHub");
       <div
         class="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 font-label text-[0.6875rem] uppercase tracking-[0.1em] text-outline"
       >
-        <span class="legend flex items-center gap-2" aria-hidden="true">
+        <span class="flex items-center gap-2" aria-hidden="true">
           Less
           <span v-for="level in 5" :key="level" :class="`level-${level - 1} size-2.5`" />
           More

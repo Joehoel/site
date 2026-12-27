@@ -1,11 +1,10 @@
 import type { MaybeRefOrGetter } from "vue";
 
-export interface PageSeo {
+interface PageSeo {
   title: string;
   description?: string;
   image?: string;
-  article?: { published: string | Date; modified?: string | Date };
-  noindex?: boolean;
+  article?: { published: string; modified?: string };
 }
 
 export function usePageSeo(input: MaybeRefOrGetter<PageSeo>) {
@@ -30,9 +29,8 @@ export function usePageSeo(input: MaybeRefOrGetter<PageSeo>) {
       return undefined;
     }
   });
-  const date = (value?: string | Date) => (value ? new Date(value).toISOString() : undefined);
+  const date = (value?: string) => (value ? new Date(value).toISOString() : undefined);
   useHead(() => ({
-    htmlAttrs: { lang: appConfig.site.lang },
     link: [{ rel: "canonical", href: canonical.value }],
   }));
   useSeoMeta({
@@ -47,27 +45,17 @@ export function usePageSeo(input: MaybeRefOrGetter<PageSeo>) {
     ogSiteName: appConfig.site.title,
     ogLocale: appConfig.site.ogLocale,
     ogType: () => (page.value.article ? "article" : "website"),
-    twitterCard: "summary_large_image",
-    twitterTitle: title,
-    twitterDescription: description,
     articlePublishedTime: () => date(page.value.article?.published),
     articleModifiedTime: () => date(page.value.article?.modified),
-    robots: () => (page.value.noindex ? "noindex, nofollow" : "index, follow"),
   });
-  const nuxt = useNuxtApp();
-  const defineImage = () =>
-    defineOgImage(
-      "Site",
-      { title },
-      {
-        url: computed(() => image.value?.url),
-        width: computed(() => image.value?.width ?? 1200),
-        height: computed(() => image.value?.height ?? 630),
-        alt: title,
-      },
-    );
-  defineImage();
-  if (import.meta.client) {
-    watch([() => route.fullPath, page], () => nuxt.runWithContext(defineImage), { deep: true });
-  }
+  defineOgImage(
+    "Site",
+    { title },
+    {
+      url: computed(() => image.value?.url),
+      width: computed(() => image.value?.width ?? 1200),
+      height: computed(() => image.value?.height ?? 630),
+      alt: title,
+    },
+  );
 }

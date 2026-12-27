@@ -8,12 +8,7 @@ const toggleTheme = () => {
   colorMode.preference = colorMode.value === "dark" ? "light" : "dark";
 };
 
-const toggleMenu = () => {
-  menuOpen.value = !menuOpen.value;
-};
-
-const isActive = (url: string) =>
-  url === "/" ? route.path === "/" : route.path === url || route.path.startsWith(`${url}/`);
+const isActive = (url: string) => route.path === url || route.path.startsWith(`${url}/`);
 
 // Close the mobile menu on navigation.
 watch(
@@ -26,22 +21,18 @@ watch(
 
 <template>
   <header
-    id="main-header"
     class="fixed inset-x-0 top-0 z-50 border-b border-outline-variant bg-surface/70 backdrop-blur-xl"
   >
     <div
       class="mx-auto flex h-16 max-w-[1800px] items-center justify-between px-6 sm:px-8 lg:px-12"
     >
-      <!-- Wordmark -->
       <NuxtLink
         to="/"
-        :aria-current="route.path === '/' ? 'page' : undefined"
         class="font-headline text-lg font-bold tracking-tight text-highlighted transition-opacity hover:opacity-80"
       >
         JK<span class="text-outline">//</span>DEV
       </NuxtLink>
 
-      <!-- Desktop nav -->
       <nav
         aria-label="Main menu"
         class="hidden items-center gap-x-8 font-label text-[0.8125rem] uppercase tracking-[0.1em] sm:flex"
@@ -62,11 +53,11 @@ watch(
         </NuxtLink>
       </nav>
 
-      <!-- Actions -->
       <div class="flex items-center gap-x-1">
-        <Search />
+        <UContentSearchButton
+          class="h-9 w-9 text-outline transition-colors hover:text-highlighted"
+        />
 
-        <!-- Theme toggle -->
         <ColorScheme tag="span" class="flex h-9 w-9">
           <button
             class="relative flex h-9 w-9 items-center justify-center text-outline transition-colors hover:text-highlighted"
@@ -76,7 +67,6 @@ watch(
             aria-label="Dark mode"
             @click="toggleTheme"
           >
-            <span class="sr-only">Dark mode</span>
             <UIcon
               :name="colorMode.value === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'"
               class="size-5"
@@ -84,21 +74,19 @@ watch(
           </button>
         </ColorScheme>
 
-        <!-- Mobile menu button -->
         <button
           :aria-expanded="menuOpen"
           :aria-label="menuOpen ? 'Close main menu' : 'Open main menu'"
           aria-controls="mobile-menu"
           class="flex h-9 w-9 items-center justify-center text-outline transition-colors hover:text-highlighted sm:hidden"
           type="button"
-          @click="toggleMenu"
+          @click="menuOpen = !menuOpen"
         >
           <UIcon :name="menuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-5" />
         </button>
       </div>
     </div>
 
-    <!-- Mobile nav -->
     <nav
       id="mobile-menu"
       v-show="menuOpen"
