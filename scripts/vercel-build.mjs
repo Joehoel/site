@@ -8,6 +8,15 @@ import { resolve } from "node:path";
 process.env.NITRO_PRESET = "vercel";
 delete process.env.SERVER_PRESET;
 
+// Run this with Node, not Bun: under Bun, Nuxt Content bundles `bun:sqlite`, which crashes
+// the Node functions on startup. Node must be 24.24.0 or newer: older undici versions can
+// crash the prerender (CVE-2026-141997).
+console.log(`Building with Node ${process.version} (undici ${process.versions.undici})`);
+if (process.versions.bun) {
+  console.error("Run this script with Node, not Bun.");
+  process.exit(1);
+}
+
 const nuxt = resolve("node_modules/nuxt/bin/nuxt.mjs");
 const child = spawn(process.execPath, [nuxt, "build", "--preset", "vercel"], {
   stdio: "inherit",

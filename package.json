@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun scripts/vercel-build.mjs",
+    "build": "node scripts/vercel-build.mjs",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
@@ -59,6 +59,6 @@
     "node": "24.x"
   },
   "volta": {
-    "node": "24.22.2"
+    "node": "24.24.0"
   }
 }

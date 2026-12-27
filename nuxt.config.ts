@@ -158,6 +158,8 @@ export default defineNuxtConfig({
       routes: [
         "/",
         "/sitemap.xml",
+        // Nitro's crawler skips .xml links, so without this the feed is a live function.
+        "/rss.xml",
         "/__sitemap__/published-content.json",
         // Build-time only: these call GitHub/WakaTime with private tokens, so ship them as
         // static JSON instead of live (uncached, rate-limit-draining) serverless endpoints.
