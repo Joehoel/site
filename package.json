@@ -8,6 +8,7 @@
     "generate": "nuxt generate",
     "postinstall": "nuxt prepare",
     "test": "vitest run --dir tests",
+    "typecheck": "nuxt typecheck",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "format": "oxfmt .",
@@ -50,7 +51,9 @@
     "@iconify-json/mdi": "^1.2.3",
     "oxfmt": "^0.55.0",
     "oxlint": "^1.70.0",
+    "typescript": "^5.9.3",
     "vitest": "5.1.1",
+    "vue-tsc": "^3.4.5",
     "yaml": "2.9.0"
   },
   "engines": {

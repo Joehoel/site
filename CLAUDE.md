@@ -14,12 +14,13 @@ bun dev              # dev server (drafts are visible in dev)
 bun run build        # production build (used by Vercel), writes .vercel/output
 bun run generate     # fully static build, not used for deploys
 
+bun run typecheck    # nuxt typecheck (CI enforces this)
 bun run lint         # oxlint
 bun run format:check # oxfmt --check (CI enforces this)
 bun run fix          # lint:fix + format — run before pushing
 ```
 
-Linting/formatting use **OxLint + OxFmt** (not ESLint/Prettier). CI (`.github/workflows/ci.yml`) fails on lint or format violations; `autofix.ci.yml` auto-applies `bun run fix` on PRs. Tests run with `bun run test` (vitest).
+Linting/formatting use **OxLint + OxFmt** (not ESLint/Prettier). CI (`.github/workflows/ci.yml`) fails on test, type, lint or format errors; `autofix.ci.yml` auto-applies `bun run fix` on PRs. Tests run with `bun run test` (vitest).
 
 ## Architecture
 
@@ -78,6 +79,8 @@ Server routes are [Effect](https://effect.website) v4 programs (`effect` is pinn
 - Tests: `bun run test` (vitest + `@effect/vitest`); services are tested against a fake HttpClient (`tests/support/http.ts`).
 
 ### Deployment
+
+After every production deploy `.github/workflows/smoke.yml` runs `scripts/smoke.mjs` against the live site and opens an issue when it fails.
 
 The Brag page's activity sections fetch third-party stats at build time: `server/api/github-contributions.get.ts` (`NUXT_GITHUB_TOKEN`) and `server/api/wakatime-stats.get.ts` (`NUXT_WAKATIME_TOKEN`; falls back to WakaTime's public all-time stats without it). Both are listed in `nitro.prerender.routes` so they ship as static JSON — keep any new token-backed route there too, or it becomes a live, uncached endpoint spending the token. Without a token a section hides itself instead of failing the build. Always return a non-null body from these routes (e.g. `{ stats: null }`): Nitro doesn't write a static file for an empty body.
 
