@@ -7,6 +7,8 @@ const notFound = computed(() => props.error.statusCode === 404);
 
 useHead({ title: notFound.value ? "Not found" : "Error" });
 useSeoMeta({ robots: "noindex" });
+
+const goHome = () => clearError({ redirect: "/" });
 </script>
 
 <template>
@@ -28,7 +30,7 @@ useSeoMeta({ robots: "noindex" });
       <button
         type="button"
         class="group mt-12 inline-flex items-center gap-x-2 font-label text-[0.6875rem] uppercase tracking-[0.2em] text-highlighted"
-        @click="clearError({ redirect: '/' })"
+        @click="goHome"
       >
         <UIcon
           name="i-lucide-arrow-left"

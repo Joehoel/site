@@ -1,0 +1,49 @@
+# Checks the live site after every production deploy. A green build does not prove that the server
+# function starts: /rss.xml, /admin and all 404s once returned a 500 for weeks.
+name: Smoke test
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  smoke:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check the live site
+        shell: bash
+        run: node scripts/smoke.mjs https://joelkuijper.me | tee report.md
+
+      # Vercel starts this run, so GitHub would only mail the failure to vercel[bot].
+      - name: Report the failure in an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: The live site fails its smoke test
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          touch report.md
+          printf '\nCommit: %s\nRun: %s\n' "$GITHUB_SHA" "$RUN_URL" >> report.md
+          issue=$(gh issue list --state open --author "app/github-actions" --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file report.md
+          else
+            gh issue create --title "$TITLE" --body-file report.md --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi

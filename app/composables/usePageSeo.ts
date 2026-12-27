@@ -11,7 +11,8 @@ export function usePageSeo(input: MaybeRefOrGetter<PageSeo>) {
   const route = useRoute();
   const site = useSiteConfig();
   const appConfig = useAppConfig();
-  const { seoImages } = useRuntimeConfig().public;
+  const seoImages: Record<string, { width: number; height: number } | undefined> =
+    useRuntimeConfig().public.seoImages;
   const page = computed(() => toValue(input));
   const title = computed(() => page.value.title.trim() || appConfig.site.title);
   const description = computed(() => page.value.description?.trim() || appConfig.site.description);
@@ -52,9 +53,9 @@ export function usePageSeo(input: MaybeRefOrGetter<PageSeo>) {
     "Site",
     { title },
     {
-      url: computed(() => image.value?.url),
-      width: computed(() => image.value?.width ?? 1200),
-      height: computed(() => image.value?.height ?? 630),
+      url: image.value?.url,
+      width: image.value?.width ?? 1200,
+      height: image.value?.height ?? 630,
       alt: title,
     },
   );
