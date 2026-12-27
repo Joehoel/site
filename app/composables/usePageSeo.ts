@@ -61,7 +61,6 @@ export function usePageSeo(input: MaybeRefOrGetter<PageSeo>) {
       { title },
       {
         url: computed(() => image.value?.url),
-        extension: "png",
         width: computed(() => image.value?.width ?? 1200),
         height: computed(() => image.value?.height ?? 630),
         alt: title,

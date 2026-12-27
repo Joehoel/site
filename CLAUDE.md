@@ -64,7 +64,7 @@ Instant search uses Nuxt Content's `queryCollectionSearchSections` in Nuxt UI's 
 ### Site config & theming
 
 - Global site metadata, nav, socials, and date-formatting options live in `app/app.config.ts` (`useAppConfig()`). Locale is British English (`en-GB`).
-- Theming is in `app/assets/css/main.css` — Tailwind v4 (`@theme`) with CSS-variable color tokens (`--color-accent`, etc.) driven by `.light` / `.dark`. Color mode (`@nuxtjs/color-mode`) uses `classSuffix: ""` so the dark class is plain `.dark`.
+- Theming is in `app/assets/css/main.css` — Tailwind v4 (`@theme`) with CSS-variable color tokens (`--color-accent`, etc.) driven by `.light` / `.dark`. Color mode (`@nuxtjs/color-mode`) sets the plain class `.dark`.
 
 ### Server code (Effect)
 
@@ -75,7 +75,7 @@ Server routes are [Effect](https://effect.website) v4 programs (`effect` is pinn
 - Tokens come from `runtimeConfig` via `Config.Redacted(...)` (Nuxt runtimeConfig is the services' ConfigProvider). A missing token selects a different layer, never an if-check in a route.
 - Timeouts and retries are set once on the HttpClient (`HttpPolicy`), and trace headers are never sent to third parties.
 - Build-time routes must degrade, never fail: handle the domain error (`Effect.catchTag` + `logDegraded`) and pass a `fallback`. A failed prerender leaves a live endpoint that spends the token.
-- Observability is Effect's own: `Effect.log*` with `Effect.annotateLogs` (JSON lines when `CI` is set, as in Vercel builds; pretty locally), spans from `Effect.fn`/`withSpan` and the HttpClient. At runtime on Vercel, `server/plugins/otel.ts` registers `@vercel/otel` and `OtelTracer.layerGlobal` turns Effect spans into OpenTelemetry spans nested under Vercel's request span: they show in the project's Traces view (Settings → Tracing), with log lines as span events. Vercel doesn't trace builds, so prerendered routes only have the build log.
+- Observability: `Effect.log*` with `Effect.annotateLogs` (JSON lines when `CI` is set, as in Vercel builds; pretty locally). Effect routes are all prerendered, so their logs are in the build log. `server/plugins/otel.ts` registers `@vercel/otel` for the live functions (Studio, 404s); traces show in the project's Traces view (Settings → Tracing).
 - Tests: `bun run test` (vitest + `@effect/vitest`); services are tested against a fake HttpClient (`tests/support/http.ts`).
 
 ### Deployment

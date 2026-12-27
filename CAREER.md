@@ -37,7 +37,7 @@ Current selection has these outcomes:
 
 - `none` when no role is active.
 - `selected` when one role is active, or an active primary role resolves an overlap.
-- `ambiguous` with ordered active roles when an overlap has no active primary role.
+- `ambiguous` when an overlap has no active primary role.
 
 Future and completed roles are not active.
 An inactive primary role does not resolve an overlap.

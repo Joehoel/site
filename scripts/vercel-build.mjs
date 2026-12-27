@@ -2,11 +2,8 @@ import { spawn } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
-// A production env can set NITRO_PRESET or SERVER_PRESET. The Nuxt CLI copies
-// those over nuxt.config, so the build writes `.output` instead of the Vercel
-// Build Output API and the deploy fails. Pin the preset for this process.
+// Nuxt Content reads NITRO_PRESET before nitro.preset.
 process.env.NITRO_PRESET = "vercel";
-delete process.env.SERVER_PRESET;
 
 // Run this with Node, not Bun: under Bun, Nuxt Content bundles `bun:sqlite`, which crashes
 // the Node functions on startup. Node must be 24.24.0 or newer: older undici versions can

@@ -3,7 +3,7 @@ import { queryCollection } from "@nuxt/content/server";
 import { Context, Effect, Layer, Schema } from "effect";
 import { CurrentEvent } from "./CurrentEvent";
 
-export class ContentError extends Schema.TaggedError<ContentError>()("ContentError", {
+class ContentError extends Schema.TaggedError<ContentError>()("ContentError", {
   collection: Schema.String,
   cause: Schema.Defect(),
 }) {

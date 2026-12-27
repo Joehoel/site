@@ -1,6 +1,4 @@
-import { OtelTracer } from "@effect/opentelemetry";
-import { context, propagation, trace } from "@opentelemetry/api";
-import { Config, ConfigProvider, Effect, Exit, Layer, Logger, ManagedRuntime } from "effect";
+import { Cause, Config, ConfigProvider, Effect, Exit, Layer, Logger, ManagedRuntime } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
 import { Content } from "../services/Content";
 import { CurrentEvent } from "../services/CurrentEvent";
@@ -27,13 +25,10 @@ const LoggerLive = Layer.unwrap(
   }),
 );
 
-export const runtime = ManagedRuntime.make(
+const runtime = ManagedRuntime.make(
   Layer.mergeAll(
     ServicesLive,
     LoggerLive,
-    // Effect spans become OpenTelemetry spans on the global provider, which `@vercel/otel`
-    // registers at runtime on Vercel (server/plugins/otel.ts). Elsewhere it's a no-op.
-    OtelTracer.layerGlobal,
     // Don't send traceparent/b3 headers to third-party APIs.
     Layer.succeed(HttpClient.TracerPropagationEnabled, false),
   ),
@@ -52,9 +47,8 @@ export const defineEffectHandler = <A, E>(
   options: { readonly fallback?: A } = {},
 ) =>
   defineEventHandler(async (event) => {
-    try {
-      const traced = program.pipe(
-        Effect.tapCause((cause) => Effect.logError("Request failed", cause)),
+    const exit = await runtime.runPromiseExit(
+      program.pipe(
         Effect.provide(Content.layer),
         Effect.provideService(CurrentEvent, event),
         Effect.annotateLogs({ route: event.path }),
@@ -62,22 +56,13 @@ export const defineEffectHandler = <A, E>(
           kind: "server",
           attributes: { "http.request.method": event.method, "url.path": event.path },
         }),
-      );
-      // On Vercel, nest under the invocation's request span (read by @vercel/otel's propagator).
-      const parent = trace.getSpanContext(
-        propagation.extract(context.active(), getRequestHeaders(event)),
-      );
-      const exit = await runtime.runPromiseExit(
-        parent ? OtelTracer.withSpanContext(traced, parent) : traced,
-      );
-      if (Exit.isSuccess(exit)) return exit.value;
-      if (options.fallback !== undefined) return options.fallback;
-      throw createError({ statusCode: 500, statusMessage: "Internal Server Error" });
-    } catch (error) {
-      console.warn("Effect handler failed", error);
-      if (options.fallback !== undefined) return options.fallback;
-      throw error;
-    }
+      ),
+    );
+    if (Exit.isSuccess(exit)) return exit.value;
+    // Outside Effect, so a runtime layer that fails to build is logged too.
+    console.error(`${event.path} failed`, Cause.pretty(exit.cause));
+    if (options.fallback !== undefined) return options.fallback;
+    throw createError({ statusCode: 500, statusMessage: "Internal Server Error" });
   });
 
 /** An expected upstream failure the page degrades around: one warning with what failed and why. */

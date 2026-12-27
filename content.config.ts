@@ -23,10 +23,9 @@ export default defineContentConfig({
         include: "posts/**/*.md",
         prefix: "/log",
       },
-      schema: z.object({
+      schema: pageSchema.extend({
         title: z.string().max(60),
         draft: z.boolean().default(true),
-        description: z.string().optional(),
         tags: z.array(z.string()).default([]),
         coverImage: z
           .object({
@@ -34,9 +33,6 @@ export default defineContentConfig({
             alt: z.string(),
           })
           .optional(),
-        ogImage: z.string().optional(),
-        publishDate: z.string().date(),
-        updatedDate: z.string().date().optional(),
       }),
     }),
 
@@ -59,12 +55,6 @@ export default defineContentConfig({
         link: z.string().optional(),
         order: z.number().default(0),
         draft: z.boolean().default(true),
-        coverImage: z
-          .object({
-            src: z.string(),
-            alt: z.string(),
-          })
-          .optional(),
       }),
     }),
   },

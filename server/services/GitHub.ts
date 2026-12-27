@@ -1,11 +1,5 @@
 import { Config, Context, Effect, Layer, Option, Redacted, Schema } from "effect";
-import {
-  GraphQL,
-  GraphQLClient,
-  GraphQLGroup,
-  GraphQLMiddleware,
-  GraphQLProtocol,
-} from "effect/graphql";
+import { GraphQL, GraphQLClient, GraphQLGroup, GraphQLProtocol } from "effect/graphql";
 
 const ContributionCalendar = Schema.Struct({
   totalContributions: Schema.Int,
@@ -29,7 +23,7 @@ const ContributionCalendar = Schema.Struct({
 });
 export type ContributionCalendar = typeof ContributionCalendar.Type;
 
-export const Contributions = GraphQL.query("Contributions", {
+const Contributions = GraphQL.query("Contributions", {
   document: `query Contributions($login: String!) {
     user(login: $login) {
       contributionsCollection {
@@ -68,20 +62,7 @@ export class GitHubError extends Schema.TaggedError<GitHubError>()("GitHubError"
   }
 }
 
-class GitHubAuth extends GraphQLMiddleware.Service<GitHubAuth>()("site/server/GitHubAuth") {
-  static readonly layer = (token: Redacted.Redacted) =>
-    Layer.succeed(
-      GitHubAuth,
-      GraphQLMiddleware.mapRequest((request) =>
-        Effect.succeed({
-          ...request,
-          headers: { ...request.headers, authorization: `bearer ${Redacted.value(token)}` },
-        }),
-      ),
-    );
-}
-
-const Api = GraphQLGroup.make(Contributions).middleware(GitHubAuth);
+const Api = GraphQLGroup.make(Contributions);
 
 /** GitHub's GraphQL API. Without NUXT_GITHUB_TOKEN every call fails with `MissingToken`. */
 export class GitHub extends Context.Service<
@@ -95,9 +76,10 @@ export class GitHub extends Context.Service<
       GitHub,
       Effect.gen(function* () {
         const client = yield* GraphQLClient.make(Api);
+        const headers = { authorization: `bearer ${Redacted.value(token)}` };
         return GitHub.of({
           contributions: Effect.fn("GitHub.contributions")(function* (login: string) {
-            const { user } = yield* client.Contributions({ login }).pipe(
+            const { user } = yield* client.Contributions({ login }, { headers }).pipe(
               Effect.catchTag("GraphQLClientError", ({ reason, status }) =>
                 Effect.fail(
                   new GitHubError({
@@ -122,10 +104,7 @@ export class GitHub extends Context.Service<
           }),
         });
       }),
-    ).pipe(
-      Layer.provide(GitHubAuth.layer(token)),
-      Layer.provide(GraphQLProtocol.layerHttp({ url: "https://api.github.com/graphql" })),
-    );
+    ).pipe(Layer.provide(GraphQLProtocol.layerHttp({ url: "https://api.github.com/graphql" })));
 
   private static readonly disabled = Layer.succeed(
     GitHub,
