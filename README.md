@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  Personal website and blog built with Nuxt 4 — featuring posts, dark mode, RSS feeds, and instant search.
+  Personal website and blog built with Nuxt 4 — featuring posts, dark mode, an RSS feed, and instant search.
 </p>
 
 ---
@@ -19,8 +19,8 @@
 ## Features
 
 - Blog posts with Markdown
-- Instant search powered by Pagefind
-- Dark mode with system preference detection
+- Instant search with Nuxt UI ContentSearch
+- Dark by default, with a light theme
 - RSS feed for posts
 - View transitions for smooth navigation
 - Fully static, SEO-friendly output
@@ -30,8 +30,8 @@
 - **Framework**: Nuxt 4, Vue 3
 - **Language**: TypeScript
 - **Content**: Nuxt Content v3
-- **Styling**: TailwindCSS, Typography plugin
-- **Search**: Pagefind
+- **Styling**: Tailwind CSS v4 with hand-written prose styles
+- **Search**: Nuxt Content search sections
 - **Deployment**: Vercel (SSG)
 - **Linting**: OxLint, OxFmt
 
@@ -45,7 +45,7 @@ bun install
 bun dev
 
 # Build for production
-bun run generate
+bun run build
 
 # Lint and format
 bun run fix

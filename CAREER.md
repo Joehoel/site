@@ -29,11 +29,7 @@ Comparison bounds never replace stored dates.
 
 ## Selection and ordering
 
-`shared/career.ts` exports `careerSchema`, `asOfSchema`, `orderRoles`, and `selectCurrent`.
-Use `careerSchema.parse(data)` to validate raw data. Invalid data throws a `ZodError` with field paths.
-Use `asOfSchema.parse(day)` for an explicit full calendar day.
-`Career`, `Role`, and `AsOf` are inferred from the Zod schemas.
-The module does not read the clock.
+`shared/career.ts` takes the reference date as input and never reads the clock.
 
 Roles sort by their most recent start bound, then by ascending ASCII ID.
 Ordering and selection do not mutate the input.
@@ -59,8 +55,5 @@ Content's JSON Schema conversion omits custom refinements, so local career edits
 ## Static publication
 
 The site publishes static pages.
-Scheduled role changes require a site rebuild with an updated reference date.
+Published edits deploy on push, and scheduled roles appear after the next daily rebuild.
 Stored dates alone do not update a deployed page at midnight.
-Published career edits require a rebuild to appear on the deployed site.
-
-`bun run test` runs the deterministic checks with Node 24.

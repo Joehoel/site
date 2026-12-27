@@ -1,7 +1,7 @@
-# Rebuild the site daily so build-time data (Brag page GitHub + WakaTime stats) stays fresh.
+# Rebuild by hand for fresh GitHub and WakaTime stats. The daily rebuild is the Coolify task
+# `site-daily-rebuild` on longux.
 # VERCEL_DEPLOY_HOOK is a repo secret (Vercel → Settings → Git → Deploy Hooks, branch master).
-# Daily trigger now runs externally on longux (Coolify scheduled task `site-daily-rebuild`).
-name: Daily rebuild
+name: Rebuild site
 
 on:
   workflow_dispatch:

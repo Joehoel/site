@@ -18,9 +18,6 @@ The renderer experiment started from commit `1bbd2700ccc237ee21ac91745e08cdd5c63
 It tested Comark and `@comark/vue` 0.8.1 in isolation, with Vue 3.5.43, while retaining Content 3.14.0 and Studio 1.7.0.
 It was not a Content v4 migration.
 
-The later retained-stack production check used commit `ae0ea5e37ba3c3e8d51397f7503672d8225ca2e7`, Node 24.22.2, Vue 3.5.38 and the existing lockfile.
-Its results do not certify the experimental renderer on that newer base.
-
 On the decision date, the npm registry reported Content 3.16.2 as latest and no published v4 version.
 The upstream v4 development branch is not a stable release.
 The separate `comark-content` 0.5.0 package and Studio 1.8.0 were not tested here.
@@ -45,21 +42,6 @@ Only 45 of 48 planned renderer profiles completed. Failed or incomplete runs rem
 Early baseline screenshots named light mode actually rendered dark mode.
 A corrected historical development run verified both actual theme classes.
 Neither result establishes complete native Comark parity.
-
-## Retained-stack checks
-
-The later Node-server production build exited successfully.
-The browser check verified desktop and mobile in actual light and dark themes, public navigation and search, both RSS feeds, a 13-URL sitemap, canonical metadata, current-role bindings and compiled career YAML.
-TOC clicks, direct anchors and 28 code-copy comparisons passed across four profiles.
-No hydration mismatch or uncaught JavaScript exception was recorded.
-
-That check also found separate defects or limits.
-
-- Anonymous posts and notes SQL downloads exposed synthetic draft title and body markers despite direct draft routes returning 404. Query-level draft filtering does not prevent database disclosure. A publication-boundary fix requires its own verification.
-- The configured Vercel image URL returned 404 on the local Node server, while the original JPEG returned 200. This does not establish a deployed Vercel optimizer failure.
-
-These findings prevent an all-checks-passed claim for the retained stack.
-They do not justify adopting the experimental renderer.
 
 ## Alternatives
 

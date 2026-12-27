@@ -11,8 +11,8 @@ This project uses **bun** (not npm/pnpm). Node is pinned to 24.24.0 via Volta.
 ```bash
 bun install          # install deps
 bun dev              # dev server (drafts are visible in dev)
-bun run generate     # static build for production (SSG)
-bun run build        # nuxt build (used by Vercel)
+bun run build        # production build (used by Vercel), writes .vercel/output
+bun run generate     # fully static build, not used for deploys
 bun run preview      # preview a production build
 
 bun run lint         # oxlint
@@ -24,7 +24,7 @@ Linting/formatting use **OxLint + OxFmt** (not ESLint/Prettier). CI (`.github/wo
 
 ## Architecture
 
-**Nuxt 4** with `srcDir: app/` (the `future.compatibilityVersion: 4` layout). Application code lives under `app/`; server routes under `server/`; Markdown content under `content/`.
+**Nuxt 4** with `srcDir: app/`. Application code lives under `app/`; server routes under `server/`; Markdown content under `content/`.
 
 ### Content (Nuxt Content v3)
 
@@ -42,7 +42,7 @@ Query content with `queryCollection("posts")` (auto-imported). Pages use `useAsy
 Two patterns to keep consistent when touching content pages:
 
 - **Listings & RSS** filter at the query: `.where("draft", "=", false)`.
-- **Single-item pages** (`[...slug].vue`) load the item regardless, then `throw createError({ statusCode: 404, fatal: true })` if it's a draft and `!canSeeDrafts.value` — this lets logged-in editors preview drafts.
+- **Post pages** (`log/[...slug].vue`) load the item regardless, then `throw createError({ statusCode: 404, fatal: true })` if it's a draft and `!canSeeDrafts.value` — this lets logged-in editors preview drafts.
 - List views share `usePublishedPosts()` (published only, list fields via `.select()`), so post bodies stay out of list payloads.
 
 **Drafts are unlisted, not secret.** The `studio-session-check` cookie is a readable hint anyone can set, and Nuxt Content ships each collection's full SQL dump (drafts included) to the browser at `/__nuxt_content/<collection>/sql_dump.txt`. Never put anything private in a draft.
@@ -51,7 +51,7 @@ Two patterns to keep consistent when touching content pages:
 
 - `nuxt-studio` provides a CMS at `/admin` (configured against the `Joehoel/site` GitHub repo). `/admin/**` and `/__nuxt_studio/**` are dynamic (`prerender: false`); **everything else is prerendered** (`routeRules` in `nuxt.config.ts`). `prerender.failOnError` is off because drafts may produce dead links.
 - Layouts: `default.vue` and `post.vue` (post pages set `definePageMeta({ layout: "post" })`).
-- Components are namespaced by directory and auto-imported with the path as prefix: `app/components/blog/PostPreview.vue` → `<BlogPostPreview>`.
+- Components are namespaced by directory and auto-imported with the path as prefix: `app/components/blog/PostListItem.vue` → `<BlogPostListItem>`.
 
 ### Search
 
@@ -63,15 +63,15 @@ Instant search uses Nuxt Content's `queryCollectionSearchSections` in Nuxt UI's 
 
 ### Site config & theming
 
-- Global site metadata, nav, socials, and date-formatting options live in `app/app.config.ts` (`useAppConfig()`). Locale is Dutch (`nl-NL`).
-- Theming is in `app/assets/css/main.css` — Tailwind v4 (`@theme`) with CSS-variable color tokens (`--color-accent`, etc.) driven by `[data-theme]` / `.dark`. Color mode (`@nuxtjs/color-mode`) uses `classSuffix: ""` so the dark class is plain `.dark`.
+- Global site metadata, nav, socials, and date-formatting options live in `app/app.config.ts` (`useAppConfig()`). Locale is British English (`en-GB`).
+- Theming is in `app/assets/css/main.css` — Tailwind v4 (`@theme`) with CSS-variable color tokens (`--color-accent`, etc.) driven by `.light` / `.dark`. Color mode (`@nuxtjs/color-mode`) uses `classSuffix: ""` so the dark class is plain `.dark`.
 
 ### Server code (Effect)
 
 Server routes are [Effect](https://effect.website) v4 programs (`effect` is pinned exactly: `effect/http`, `effect/http-api` and `effect/observability` are unstable, `effect/graphql` is experimental).
 
 - `defineEffectHandler(program, { fallback? })` (`server/utils/effect.ts`, auto-imported) runs a route on the shared `ManagedRuntime` inside a root server span, providing `CurrentEvent` (the h3 event) and `Content` (Nuxt Content queries). Failures are logged with their cause, then answered with `fallback`, or a 500 without one.
-- Services live in `server/services/`: `GitHub` (`effect/graphql`), `WakaTime` (a declarative `HttpApi` client), `Content`. Each maps transport/schema errors to one `Schema.TaggedError` with a `reason` and a `message` saying why. Upstream responses are Schema-decoded.
+- Services live in `server/services/`: `GitHub` (`effect/graphql`), `WakaTime` (a declarative `HttpApi` client), `Content`. Each maps its errors to one `Schema.TaggedError`; `GitHub` and `WakaTime` errors also carry a `reason` and a `message` saying why. Upstream responses are Schema-decoded.
 - Tokens come from `runtimeConfig` via `Config.Redacted(...)` (Nuxt runtimeConfig is the services' ConfigProvider). A missing token selects a different layer, never an if-check in a route.
 - Timeouts and retries are set once on the HttpClient (`HttpPolicy`), and trace headers are never sent to third parties.
 - Build-time routes must degrade, never fail: handle the domain error (`Effect.catchTag` + `logDegraded`) and pass a `fallback`. A failed prerender leaves a live endpoint that spends the token.
