@@ -33,7 +33,8 @@ const readingMinutes = computed(() => {
       return;
     }
     // minimark element: [tag, props, ...children] — skip tag + props, walk children.
-    if (Array.isArray(node)) node.slice(2).forEach(countNode);
+    // Posts with code end in a <style> element with the highlighting colours; that isn't text.
+    if (Array.isArray(node) && node[0] !== "style") node.slice(2).forEach(countNode);
   };
   root.forEach(countNode);
 
