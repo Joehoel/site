@@ -1,5 +1,6 @@
-import { Effect, Layer } from "effect";
+import { ConfigProvider, Effect, Layer } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
+import { HttpPolicy } from "../../server/services/Http.ts";
 
 export type Reply = { readonly status?: number; readonly body?: unknown };
 
@@ -7,7 +8,7 @@ export type Reply = { readonly status?: number; readonly body?: unknown };
  * A fake HttpClient answering by URL path. A path with several replies answers them in order
  * (the last one repeats). Every request is recorded in `requests`.
  */
-export const mockHttp = (routes: Record<string, ReadonlyArray<Reply>>) => {
+const mockHttp = (routes: Record<string, ReadonlyArray<Reply>>) => {
   const requests: Array<{ path: string; authorization: string | undefined }> = [];
   const queues = new Map(Object.entries(routes).map(([path, replies]) => [path, [...replies]]));
   const layer = Layer.succeed(
@@ -25,4 +26,23 @@ export const mockHttp = (routes: Record<string, ReadonlyArray<Reply>>) => {
     }),
   );
   return { layer, requests };
+};
+
+/** Runs `program` with `service` on the production HTTP policy, a fake client and `config`. */
+export const runWithHttp = <A, E, S, LE>(
+  program: Effect.Effect<A, E, S>,
+  service: Layer.Layer<S, LE, HttpClient.HttpClient>,
+  routes: Record<string, ReadonlyArray<Reply>>,
+  config: Record<string, string>,
+) => {
+  const http = mockHttp(routes);
+  const layer = service.pipe(
+    Layer.provide(HttpPolicy),
+    Layer.provide(http.layer),
+    Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(config))),
+  );
+  return program.pipe(
+    Effect.provide(layer),
+    Effect.map((value) => ({ value, requests: http.requests })),
+  );
 };

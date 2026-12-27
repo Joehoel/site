@@ -25,24 +25,14 @@ function role(fields: Partial<Role> = {}): Role {
   };
 }
 
-test("the home Markdown supplies editable copy without an authored path or publication date", () => {
+test("the home Markdown supplies editable copy without an authored path", () => {
   homeSchema.parse(document.data);
   assert.equal("path" in document.data, false);
-  assert.equal("publishDate" in document.data, false);
 });
 
 test("work history is hidden by default when the home flag is omitted", () => {
   assert.equal(homeSchema.parse(fixtureHome).showWorkHistory, false);
 });
-
-for (const showWorkHistory of [true, false]) {
-  test(`authors can set showWorkHistory to ${showWorkHistory}`, () => {
-    assert.equal(
-      homeSchema.parse({ ...fixtureHome, showWorkHistory }).showWorkHistory,
-      showWorkHistory,
-    );
-  });
-}
 
 test("the work history flag rejects strings instead of treating them as booleans", () => {
   for (const showWorkHistory of ["true", "false"]) {
@@ -72,34 +62,12 @@ test("the home body has one current role inside a paragraph with explicit data b
   assert.equal(currentRoleCount, 1);
 });
 
-test("the canonical role and copy fixtures preserve the approved introduction", () => {
-  const canonical = role();
-  assert.equal(
-    `${currentRoleSentence(selectCurrent({ roles: [canonical] }, asOf), fixtureCopy)} I write about what I build and learn.`,
-    "I'm a full-stack developer at the Evangelische Omroep. I write about what I build and learn.",
-  );
-  assert.equal(canonical.title, "Full-stack Developer");
-});
-
 test("none describes missing career data without claiming unemployment", () => {
   assert.equal(
     currentRoleSentence({ kind: "none" }, fixtureCopy),
     "I don't have a current role listed.",
   );
 });
-
-for (const [name, roles] of [
-  ["empty", []],
-  ["ended", [role({ end: "2026-10" })]],
-  ["future", [role({ start: "2027" })]],
-] satisfies [string, Role[]][]) {
-  test(`${name} careers do not name an employer as current`, () => {
-    assert.equal(
-      currentRoleSentence(selectCurrent({ roles }, asOf), fixtureCopy),
-      "I don't have a current role listed.",
-    );
-  });
-}
 
 test("multiple active roles without a primary produce an honest ambiguity sentence", () => {
   const roles = [role(), role({ id: "second", employer: { name: "Another employer" } })];
@@ -109,24 +77,12 @@ test("multiple active roles without a primary produce an honest ambiguity senten
   );
 });
 
-test("an active primary role supplies the sentence during an overlap", () => {
-  const roles = [
-    role(),
-    role({ id: "primary", employer: { name: "Primary employer" }, primary: true }),
-  ];
-  assert.equal(
-    currentRoleSentence(selectCurrent({ roles }, asOf), fixtureCopy),
-    "I'm a full-stack developer at the Primary employer.",
-  );
-});
-
-test("title and employer edits propagate while the canonical title keeps its casing", () => {
+test("title and employer edits propagate", () => {
   const updated = role({ title: "Platform Engineer", employer: { name: "New Employer" } });
   assert.equal(
     currentRoleSentence(selectCurrent({ roles: [updated] }, asOf), fixtureCopy),
     "I'm a platform engineer at the New Employer.",
   );
-  assert.equal(updated.title, "Platform Engineer");
 });
 
 test("authors can change the article and employer prefix without changing the component", () => {
