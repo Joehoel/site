@@ -1,8 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ConfigProvider, Effect, Layer, Option } from "effect";
-import { HttpPolicy } from "../server/services/Http.ts";
+import { Effect, Option } from "effect";
 import { WakaTime, aiModels } from "../server/services/WakaTime.ts";
-import { mockHttp, type Reply } from "./support/http.ts";
+import { runWithHttp, type Reply } from "./support/http.ts";
 
 const stats = {
   total_seconds: 7_200_000,
@@ -25,16 +24,7 @@ const run = <A, E>(
   routes: Record<string, ReadonlyArray<Reply>>,
   token?: string,
 ) => {
-  const http = mockHttp(routes);
-  const layer = WakaTime.layer.pipe(
-    Layer.provide(HttpPolicy),
-    Layer.provide(http.layer),
-    Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ wakatimeToken: token ?? "" }))),
-  );
-  return program.pipe(
-    Effect.provide(layer),
-    Effect.map((value) => ({ value, requests: http.requests })),
-  );
+  return runWithHttp(program, WakaTime.layer, routes, { wakatimeToken: token ?? "" });
 };
 
 describe("WakaTime", () => {
@@ -125,16 +115,16 @@ describe("aiModels", () => {
       aiModels({
         ai_model_breakdown: [
           { name: "Opus", lines: 300 },
-          { name: "OpenCode", lines: 200 },
+          { name: "OpenCode", lines: 500 },
           { name: "Sonnet", lines: 100 },
-          { name: "GPT", lines: 400 },
+          { name: "GPT", lines: 100 },
         ],
         ai_models: [],
       }),
       [
         { name: "Claude", color: "#d97757", percent: 40 },
-        { name: "GPT", color: "#10a37f", percent: 40 },
-        { name: "Model unknown", color: null, percent: 20 },
+        { name: "GPT", color: "#10a37f", percent: 10 },
+        { name: "Model unknown", color: null, percent: 50 },
       ],
     );
   });

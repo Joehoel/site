@@ -1,8 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ConfigProvider, Effect, Layer } from "effect";
+import { Effect } from "effect";
 import { GitHub } from "../server/services/GitHub.ts";
-import { HttpPolicy } from "../server/services/Http.ts";
-import { mockHttp, type Reply } from "./support/http.ts";
+import { runWithHttp, type Reply } from "./support/http.ts";
 
 const calendar = {
   totalContributions: 3,
@@ -21,16 +20,7 @@ const run = <A, E>(
   replies: ReadonlyArray<Reply>,
   token = "gh_test",
 ) => {
-  const http = mockHttp({ "/graphql": replies });
-  const layer = GitHub.layer.pipe(
-    Layer.provide(HttpPolicy),
-    Layer.provide(http.layer),
-    Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ githubToken: token }))),
-  );
-  return program.pipe(
-    Effect.provide(layer),
-    Effect.map((value) => ({ value, requests: http.requests })),
-  );
+  return runWithHttp(program, GitHub.layer, { "/graphql": replies }, { githubToken: token });
 };
 const contributions = GitHub.use((github) => github.contributions("Joehoel"));
 const failure = GitHub.use((github) => Effect.flip(github.contributions("Joehoel")));
