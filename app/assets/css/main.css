@@ -19,8 +19,6 @@
   /* Atelier monochrome scale — exposed as Tailwind color utilities
      (text-surface, bg-surface-container-high, border-outline-variant, …). */
   --color-surface: #131313;
-  --color-surface-dim: #131313;
-  --color-surface-bright: #3a3939;
   --color-surface-container-lowest: #0e0e0e;
   --color-surface-container-low: #1c1b1b;
   --color-surface-container: #201f1f;
@@ -30,6 +28,7 @@
   --color-on-surface-variant: #c6c6c6;
   --color-outline: #919191;
   --color-outline-variant: #474747;
+  --color-accent-2: #ffffff;
 
   /* Activity ramp (GitHub heatmap, WakaTime chart): vivid OKLCH green + AI violet. */
   --color-heat-0: var(--color-surface-container-highest);
@@ -46,31 +45,6 @@
 @layer theme {
   :root {
     --ui-radius: 0rem;
-    --ui-container: 80rem;
-
-    --ui-color-neutral-50: #e5e2e1;
-    --ui-color-neutral-100: #c6c6c6;
-    --ui-color-neutral-200: #919191;
-    --ui-color-neutral-300: #474747;
-    --ui-color-neutral-400: #353534;
-    --ui-color-neutral-500: #2a2a2a;
-    --ui-color-neutral-600: #201f1f;
-    --ui-color-neutral-700: #1c1b1b;
-    --ui-color-neutral-800: #131313;
-    --ui-color-neutral-900: #0e0e0e;
-    --ui-color-neutral-950: #0e0e0e;
-
-    --ui-color-primary-50: #ffffff;
-    --ui-color-primary-100: #f5f5f5;
-    --ui-color-primary-200: #e5e2e1;
-    --ui-color-primary-300: #d4d4d4;
-    --ui-color-primary-400: #c6c6c6;
-    --ui-color-primary-500: #ffffff;
-    --ui-color-primary-600: #e5e2e1;
-    --ui-color-primary-700: #c6c6c6;
-    --ui-color-primary-800: #919191;
-    --ui-color-primary-900: #474747;
-    --ui-color-primary-950: #353534;
   }
 
   :root,
@@ -98,8 +72,6 @@
 
   .light {
     --color-surface: #faf9f6;
-    --color-surface-dim: #dedbd8;
-    --color-surface-bright: #ffffff;
     --color-surface-container-lowest: #ffffff;
     --color-surface-container-low: #f4f1ee;
     --color-surface-container: #eeebe8;
@@ -115,30 +87,6 @@
     --color-heat-3: oklch(0.72 0.21 148);
     --color-heat-4: oklch(0.64 0.22 147);
     --color-ai: oklch(0.6 0.2 300);
-
-    --ui-color-neutral-50: var(--color-surface-container-low);
-    --ui-color-neutral-100: var(--color-surface-container);
-    --ui-color-neutral-200: var(--color-surface-container-high);
-    --ui-color-neutral-300: var(--color-outline-variant);
-    --ui-color-neutral-400: #919191;
-    --ui-color-neutral-500: var(--color-outline);
-    --ui-color-neutral-600: #5c5c5c;
-    --ui-color-neutral-700: var(--color-on-surface-variant);
-    --ui-color-neutral-800: #353534;
-    --ui-color-neutral-900: var(--color-on-surface);
-    --ui-color-neutral-950: var(--color-accent-2);
-
-    --ui-color-primary-50: var(--ui-color-neutral-50);
-    --ui-color-primary-100: var(--ui-color-neutral-100);
-    --ui-color-primary-200: var(--ui-color-neutral-200);
-    --ui-color-primary-300: var(--ui-color-neutral-300);
-    --ui-color-primary-400: var(--ui-color-neutral-400);
-    --ui-color-primary-500: var(--ui-color-neutral-500);
-    --ui-color-primary-600: var(--ui-color-neutral-600);
-    --ui-color-primary-700: var(--ui-color-neutral-700);
-    --ui-color-primary-800: var(--ui-color-neutral-800);
-    --ui-color-primary-900: var(--ui-color-neutral-900);
-    --ui-color-primary-950: var(--ui-color-neutral-950);
     --ui-text-inverted: #ffffff;
   }
 }
@@ -148,57 +96,9 @@
     scroll-behavior: smooth;
   }
 
-  body {
-    @apply bg-default text-default antialiased;
-    font-family: var(--font-body);
-  }
-
   ::selection {
     background-color: var(--ui-primary);
-    color: #1a1c1c;
-  }
-
-  .light ::selection {
     color: var(--ui-text-inverted);
-  }
-
-  /* Inline code (not in code blocks). */
-  :not(pre) > code {
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
-      monospace;
-    font-size: 0.875em;
-    padding: 0.2em 0.4em;
-    border-radius: 0;
-    background-color: var(--color-surface-container-high);
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Legacy utility shims.
-   Pages/components rebuilt in later tickets still reference the pre-redesign
-   tokens (accent, bg-color, text-color, link, quote, .link, .title). Remap
-   them onto the Atelier monochrome palette so every existing page renders in
-   the new system without a layout break. Later tickets drop these as they go.
-   -------------------------------------------------------------------------- */
-@theme {
-  --color-accent: var(--color-on-surface);
-  --color-accent-2: #ffffff;
-  --color-bg-color: var(--color-surface);
-  --color-link: var(--color-on-surface);
-  --color-quote: var(--color-outline);
-  --color-text-color: var(--color-on-surface);
-}
-
-@layer components {
-  .link {
-    @apply underline underline-offset-2;
-  }
-  .link:hover {
-    @apply decoration-link decoration-2;
-  }
-  .title {
-    @apply font-headline text-2xl font-semibold tracking-tight text-highlighted;
   }
 }
 
@@ -206,36 +106,8 @@
    Code blocks
    -------------------------------------------------------------------------- */
 pre {
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
-    monospace;
   font-size: 0.8125rem;
   line-height: 1.7142857rem;
-  border-radius: 0;
-  overflow-x: auto;
-}
-
-/* The code panel (ProsePre.vue) owns the surface; keep pre transparent within prose. */
-.prose-atelier pre {
-  background-color: transparent;
-}
-
-pre code {
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  padding: 0;
-  border-radius: 0;
-  background-color: transparent;
-}
-
-/* Shiki dark mode theme switching */
-html.dark .shiki {
-  --shiki-default: var(--shiki-dark);
-  --shiki-default-bg: var(--shiki-dark-bg);
-  --shiki-default-font-style: var(--shiki-dark-font-style);
-  --shiki-default-font-weight: var(--shiki-dark-font-weight);
-  --shiki-default-text-decoration: var(--shiki-dark-text-decoration);
 }
 
 /* --------------------------------------------------------------------------
@@ -244,8 +116,6 @@ html.dark .shiki {
    component-map.md. Monochrome tokens only; hairlines on outline-variant.
    -------------------------------------------------------------------------- */
 .prose-atelier {
-  font-family: var(--font-body);
-  font-size: 1rem;
   line-height: 1.75;
   color: var(--color-on-surface-variant);
   /* Readable measure — keeps long-form text a comfortable width on the full-width canvas. */
@@ -310,33 +180,19 @@ html.dark .shiki {
 
 /* Inline code. */
 .prose-atelier :where(:not(pre) > code) {
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
-    monospace;
   font-size: 0.875em;
-  color: var(--ui-text-highlighted);
   background-color: var(--color-surface-container-high);
   padding: 0.15em 0.4em;
-}
-
-.prose-atelier :where(:not(pre) > code)::before,
-.prose-atelier :where(:not(pre) > code)::after {
-  content: none;
 }
 
 .prose-atelier :where(ul, ol) {
   margin-top: 0;
   margin-bottom: 1.5rem;
-  padding-left: 1.5rem;
 }
 
 .prose-atelier :where(li) {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
-}
-
-.prose-atelier :where(ul) > li::marker {
-  color: var(--color-outline);
 }
 
 .prose-atelier :where(ol) > li::marker {
@@ -347,18 +203,11 @@ html.dark .shiki {
 /* Blockquote: left hairline accent, no rounded box. */
 .prose-atelier :where(blockquote) {
   font-family: var(--font-headline);
-  font-style: italic;
   font-weight: 400;
   color: var(--ui-text-highlighted);
   border-left: 2px solid var(--ui-text-highlighted);
   padding-left: 1.5rem;
   margin: 2rem 0;
-}
-
-.prose-atelier :where(hr) {
-  border: 0;
-  border-top: 1px solid var(--color-outline-variant);
-  margin: 3rem 0;
 }
 
 .prose-atelier :where(img) {
@@ -367,7 +216,6 @@ html.dark .shiki {
 
 .prose-atelier :where(table) {
   font-size: 0.875rem;
-  width: 100%;
 }
 
 .prose-atelier :where(th) {
@@ -376,7 +224,6 @@ html.dark .shiki {
   letter-spacing: 0.05em;
   font-size: 0.6875rem;
   color: var(--color-outline);
-  text-align: left;
   border-bottom: 1px solid var(--color-outline-variant);
   padding: 0.5rem 0.75rem;
 }
